@@ -1,0 +1,54 @@
+# Unity가 자동 생성하는 폴더
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# 에셋 임포트 시 생성되는 폴더
+/[Aa]ssets/Plugins/Editor/JetBrains*
+
+# IDE 관련
+.vscode/
+.idea/
+.vs/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# 빌드 결과물
+*.apk
+*.aab
+*.unitypackage
+*.app
+*.ipa
+
+# Unity 크래시 / 로그
+sysinfo.txt
+crashlytics-build.properties
+*.log
+
+# Gradle / Xcode 자동 생성
+/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# macOS
+.DS_Store
+
+# Claude Code 로컬 설정
+.claude/settings.local.json
