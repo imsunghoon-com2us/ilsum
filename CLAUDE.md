@@ -11,7 +11,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 빌드 및 실행
 
 - CLI 빌드 스크립트는 없음. Unity Editor(Hub)에서 프로젝트를 열어 Play/Build 수행
-- **Unity 씬 조작이나 로그 확인 시 반드시 unity CLI를 사용할 것.** 코드 변경 후 컴파일 오류 확인도 unity CLI의 로그 조회로 수행
+- **에디터 작업은 `unity-mcp` 도구 사용**: 씬 조작, 콘솔 로그 확인(`Unity_GetConsoleLogs`), 에디터 코드 실행(`Unity_RunCommand`), 화면 캡처(`Unity_Camera_Capture` 등)를 통한 시각 검증. 코드 변경 후 컴파일 오류도 `Unity_GetConsoleLogs`로 확인
+- **빌드/테스트는 unity CLI 사용**: batchmode 빌드, 테스트 실행 등 헤드리스·재현 가능한 작업. 같은 프로젝트를 에디터가 열고 있으면 CLI가 실행되지 않을 수 있으므로 주의
 - 테스트 프레임워크(`com.unity.test-framework`)가 `Packages/manifest.json`에 없음. 테스트가 필요하면 패키지 추가 후 Test Runner 사용
 
 ## 아키텍처 / 설정
