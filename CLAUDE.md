@@ -13,6 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 메인 씬은 `Assets/Scenes/Game.unity` 하나뿐이며, 씬에는 카메라와 `GameBootstrap` 오브젝트만 있다. 나머지(HUD, 메시, 텍스트)는 전부 런타임에 코드로 생성한다
 - 씬/머티리얼/폰트 에셋은 에디터 메뉴 **Ilsum/Setup All**(`Assets/Editor/IlsumSetup.cs`)로 재생성할 수 있다. Gamma 색 공간, WebGL 설정, 커스텀 템플릿 지정도 여기서 한다
 - **WebGL 빌드**: 메뉴 `Ilsum/Build WebGL` 또는 `IlsumBuild.BuildWebGL` (출력 `Builds/WebGL`, gitignore 대상). 배치 모드: `unity build --target WebGL --execute-method Ilsum.EditorTools.IlsumBuild.BuildWebGL -o Builds/WebGL`
+- **배포(GitHub Pages)**: `Ilsum/Build WebGL`로 빌드한 뒤 `./Tools/deploy-pages.sh` 실행 → `gh-pages` 브랜치를 단일 커밋으로 force push (main은 건드리지 않음). Pages 소스는 `gh-pages` `/`, URL은 https://imsunghoon-com2us.github.io/ilsum/ . Pages는 `Content-Encoding` 헤더를 줄 수 없으므로 **`decompressionFallback = true`(IlsumSetup)를 유지**해야 한다. 소스 변경 직후에는 `gh api -X POST repos/imsunghoon-com2us/ilsum/pages/builds`로 Pages 빌드를 트리거해야 할 수 있음
 - **에디터 작업은 `unity-mcp` 도구 사용**: 씬 조작, 콘솔 로그 확인(`Unity_GetConsoleLogs`), 에디터 코드 실행(`Unity_RunCommand`), 화면 캡처를 통한 시각 검증. 코드 변경 후 컴파일 오류도 `Unity_GetConsoleLogs`로 확인
 - **빌드/테스트는 unity CLI 사용** (`~/.unity/bin/unity`): batchmode 빌드, 테스트 실행 등 헤드리스·재현 가능한 작업. 같은 프로젝트를 에디터가 열고 있으면 배치 실행이 충돌하므로, 에디터가 열려 있을 때는 위 메뉴 메서드를 에디터 안에서 실행한다
 - 테스트 프레임워크(`com.unity.test-framework`)가 `Packages/manifest.json`에 없음. 테스트가 필요하면 패키지 추가 후 Test Runner 사용
