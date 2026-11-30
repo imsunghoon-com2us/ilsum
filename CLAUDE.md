@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 빌드 및 실행
 
 - CLI 빌드 스크립트는 없음. Unity Editor(Hub)에서 프로젝트를 열어 Play/Build 수행
-- 에디터 연동은 `unity-mcp` MCP 도구 사용 (`Unity_RunCommand`, `Unity_GetConsoleLogs`, `Unity_Camera_Capture` 등). 코드 변경 후 컴파일 오류는 `Unity_GetConsoleLogs`로 확인
+- **Unity 씬 조작이나 로그 확인 시 반드시 unity CLI를 사용할 것.** 코드 변경 후 컴파일 오류 확인도 unity CLI의 로그 조회로 수행
 - 테스트 프레임워크(`com.unity.test-framework`)가 `Packages/manifest.json`에 없음. 테스트가 필요하면 패키지 추가 후 Test Runner 사용
 
 ## 아키텍처 / 설정
@@ -21,6 +21,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **UI**: `com.unity.ugui` 2.6.0
 - **씬**: `Assets/Scenes/SampleScene.unity` (기본 샘플 씬)
 - **AI 관련 패키지**: `com.unity.ai.assistant`, `com.unity.ai.inference` 포함
+
+## 원본 웹게임 (이식 대상 레퍼런스)
+
+`Docs/original_webgame/index.html`(단일 파일, 약 1060줄)은 Unity로 이식할 원작 "일섬 — 타격감 액션 RPG"의 HTML5 Canvas 구현이다. 참고용이며 Unity 빌드에는 포함되지 않는다. 핵심 설계:
+
+- **장르/흐름**: 탑다운 2D 웨이브 서바이벌 액션. 상태 `title → play → dead`. 3웨이브마다 보스(`G.wave % 3 === 0`). 웨이브당 적 수 `3 + floor(wave*1.6)`, 웨이브 2부터 dasher, 4부터 brute 등장
+- **전투**: 3단 콤보(`SW` 배열: dur/hitAt/배율/넉백, 3타가 피니시 ×2.4), 대시(무적), 패리(`parryable` 윈도우 0.42초 이내), 적 텔레그래프(slam/ring/charge) 후 공격
+- **타격감 연출**: hitstop, 슬로모션(`timeScale`), 화면 흔들림(`shk`), 줌, 스파크/잔상/데미지 텍스트. Unity 이식 시 이 연출 계층을 빠뜨리지 말 것
+- **성장**: 골드로 atk/spd/hp 업그레이드(비용 `35*1.5^n`), 레벨/XP, 수식은 `maxHpOf`·`dmgOf`·`cost` 참고
+- **적 스탯**: `ET` 테이블(grunt/dasher/brute/boss)에 반지름·HP·속도·피해·보상이 정의됨. 맵 반경 `BOUND = 620`
+- **입력/UI**: 가상 조이스틱(터치) + 키보드, HUD는 DOM. 모바일 세로 화면 기준(safe-area 고려)
+- **사운드**: 오디오 파일 없이 WebAudio로 합성(`noise`/`tone`/`metal`/`sfx`). Unity에서는 별도 에셋이나 합성 대체 필요
 
 ## 규칙
 
