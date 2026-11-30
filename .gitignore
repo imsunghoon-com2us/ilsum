@@ -9,6 +9,9 @@
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
 
+# WebGL 빌드 중 Burst 가 생성하는 산출물
+/Data/
+
 # 에셋 임포트 시 생성되는 폴더
 /[Aa]ssets/Plugins/Editor/JetBrains*
 
