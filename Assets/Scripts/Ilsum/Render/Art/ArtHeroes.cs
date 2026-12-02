@@ -52,7 +52,7 @@ namespace Ilsum
             "..kRRrRRRRRRgk..",
             "..kHSSSSSSSSsk..",
             "..kHsssssEsEsk..",
-            "..kHsssssesessk.",
+            "..kHsssssesesk..",
             "..kdkSSSSSSSk...",
         };
         static readonly string[] DownTorso =
@@ -134,7 +134,7 @@ namespace Ilsum
             "..kRRRRRRRRRgk..",
             "..kHHSSSSSSssk..",
             "..kHHsssssEssk..",
-            "..kHHsssssesssk.",
+            "..kHHsssssessk..",
             "..kHkSSSSSSk....",
         };
         static readonly string[] SideTorso =
