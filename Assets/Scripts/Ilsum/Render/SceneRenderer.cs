@@ -158,9 +158,11 @@ namespace Ilsum
                         continue;
                     }
                     int h = Hash(i, j);
-                    int v = (h % 13 == 0) ? 2 : (h & 1);
-                    g.Sprite(_floor[v], cx, cy, White);
-                    if (h % 97 == 5) g.Sprite(_skull, cx, cy + 2f, White);   // 드문 해골 장식
+                    int v = (h % 11 == 0) ? 2 : (h % 5 == 0 ? 1 : 0);
+                    // 타일마다 밝기를 아주 약하게(최대 ~4%) 달리해 단조로움을 줄이되, 스크롤 시 번쩍이지 않게 한다
+                    byte lum = (byte)(255 - (h >> 4) % 3 * 5);
+                    g.Sprite(_floor[v], cx, cy, new Color32(lum, lum, lum, 255));
+                    if (h % 257 == 5) g.Sprite(_skull, cx, cy + 2f, Gfx.A(White, 0.8f));   // 아주 드문 해골 장식
                 }
         }
 
@@ -300,23 +302,23 @@ namespace Ilsum
         // 전사의 도끼 (M2 에서 직업별 무기로 일반화). 스윙 각도를 따라 회전한다.
         void DrawWeapon(Player P)
         {
-            float ba = P.face + 0.7f, len = 28f;
+            float ba = P.face + 0.7f, len = 34f;
             var sw = P.swing;
             if (sw != null)
             {
                 float p = K.Clamp(sw.t, 0f, 1f), e = 1f - Mathf.Pow(1f - p, 2.2f);
                 if (sw.step == 0) ba = sw.ang + sw.sgn * (-1.3f + 2.6f * e);
-                else if (sw.step == 1) { ba = sw.ang; len = 28f + 34f * Mathf.Sin(p * Mathf.PI); }
+                else if (sw.step == 1) { ba = sw.ang; len = 34f + 34f * Mathf.Sin(p * Mathf.PI); }
                 else ba = sw.ang + sw.sgn * K.TAU * e;
             }
             var handle = K.Hex(0x8a5a30); var steel = K.Hex(0xc8d0dc); var edge = K.Hex(0xffffff);
-            g.Xf(P.x, P.y - 2f, ba);
-            g.Line(4f, 0f, len - 3f, 0f, 2.5f, handle, false);
-            // 양날 도끼머리
-            g.Quad(len - 11f, 0f, len - 5f, -8f, len + 2f, -7f, len - 3f, 0f, steel);
-            g.Quad(len - 11f, 0f, len - 3f, 0f, len + 2f, 7f, len - 5f, 8f, steel);
-            g.Line(len - 5f, -8f, len + 2f, -7f, 1.5f, edge, false);
-            g.Line(len - 5f, 8f, len + 2f, 7f, 1.5f, edge, false);
+            g.Xf(P.x, P.y - 4f, ba);
+            g.Line(5f, 0f, len - 4f, 0f, 3.2f, handle, false);
+            // 양날 도끼머리 (스프라이트가 커진 만큼 키움)
+            g.Quad(len - 14f, 0f, len - 6f, -10f, len + 3f, -9f, len - 4f, 0f, steel);
+            g.Quad(len - 14f, 0f, len - 4f, 0f, len + 3f, 9f, len - 6f, 10f, steel);
+            g.Line(len - 6f, -10f, len + 3f, -9f, 2f, edge, false);
+            g.Line(len - 6f, 10f, len + 3f, 9f, 2f, edge, false);
             g.ResetXf();
         }
 

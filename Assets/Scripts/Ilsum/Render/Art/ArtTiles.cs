@@ -7,9 +7,9 @@ namespace Ilsum
     {
         public const int Tile = 16;
 
-        // 바닥: 차가운 남색 석재
-        static readonly Color32 FloorBase = K.Hex(0x2b2c40), FloorAlt = K.Hex(0x32344c), FloorHi = K.Hex(0x3c3f5c),
-                                FloorMortar = K.Hex(0x1a1b2b), FloorCrack = K.Hex(0x141524);
+        // 바닥: 차분한 남색 석재. 움직일 때 눈이 피로하지 않도록 대비를 낮춘다(줄눈도 기본색에 가깝게).
+        static readonly Color32 FloorBase = K.Hex(0x262740), FloorAlt = K.Hex(0x2a2c46),
+                                FloorMortar = K.Hex(0x202136), FloorCrack = K.Hex(0x1b1c2e);
         // 벽: 따뜻한 갈색 벽돌 (바닥과 대비)
         static readonly Color32 WallBase = K.Hex(0x7a5f58), WallAlt = K.Hex(0x6b524c), WallHi = K.Hex(0xa08478),
                                 WallShade = K.Hex(0x3f2f2e), WallMortar = K.Hex(0x2a1f22);
@@ -56,26 +56,29 @@ namespace Ilsum
             }, 8, outline: false, flash: false);
         }
 
-        // 러닝본드(엇갈린) 판석 바닥. variant 2 는 금이 간 타일.
+        // 큰 판석 한 장 = 타일 한 칸. 줄눈은 오른쪽/아래 가장자리 1px 뿐이라 스크롤해도 줄무늬가 어지럽지 않다.
+        // variant 0: 민무늬, 1: 아주 약한 얼룩 몇 점, 2: 짧은 금.
         static Color32[] MakeFloor(int variant)
         {
             var px = new Color32[Tile * Tile];
             for (int y = 0; y < Tile; y++)
                 for (int x = 0; x < Tile; x++)
                 {
-                    bool odd = (y / 8) % 2 == 1;
-                    int bx = (x + (odd ? 4 : 0)) % 8;
-                    bool mortar = (y % 8 == 0) || bx == 0;
-                    Color32 c;
-                    if (mortar) c = FloorMortar;
-                    else if (y % 8 == 1) c = FloorHi;                          // 벽돌 윗면 하이라이트
-                    else c = (Hash(x, y, variant) % 9 == 0) ? FloorAlt : FloorBase;
-                    px[y * Tile + x] = c;
+                    bool mortar = (x == Tile - 1) || (y == Tile - 1);
+                    px[y * Tile + x] = mortar ? FloorMortar : FloorBase;
                 }
-            if (variant == 2)
+            if (variant == 1)
             {
-                // 대각선 금
-                int[,] crack = { { 3, 3 }, { 4, 4 }, { 5, 4 }, { 6, 5 }, { 7, 6 }, { 7, 7 }, { 8, 8 }, { 9, 9 }, { 10, 9 }, { 11, 10 } };
+                // 드문 얼룩(밝은 점 4개)
+                for (int i = 0; i < 4; i++)
+                {
+                    int x = 2 + Hash(i, 1, 11) % 11, y = 2 + Hash(i, 2, 11) % 11;
+                    px[y * Tile + x] = FloorAlt;
+                }
+            }
+            else if (variant == 2)
+            {
+                int[,] crack = { { 4, 5 }, { 5, 6 }, { 6, 6 }, { 7, 7 }, { 8, 8 }, { 9, 8 } };
                 for (int i = 0; i < crack.GetLength(0); i++) px[crack[i, 1] * Tile + crack[i, 0]] = FloorCrack;
             }
             return px;

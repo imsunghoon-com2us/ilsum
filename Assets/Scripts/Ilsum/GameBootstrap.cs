@@ -86,6 +86,7 @@ namespace Ilsum
 
             // 카메라: 월드 1픽셀 = K.WorldPerPx, 위치는 픽셀 격자에 스냅 (확대 펀치 zoomP 는 픽셀 모드에서 사용하지 않음)
             _pv.Apply(gameCamera, _sim.cam.x, _sim.cam.y, _sim.shk);
+            _hud.SetWorldOffset(_pv.ImageOffsetCss);     // 서브픽셀 스크롤 보정
 
             float hw = _pv.Width * K.WorldPerPx * 0.5f + 40f, hh = _pv.Height * K.WorldPerPx * 0.5f + 40f;
             _scene.Draw(_sim, hw, hh, Time.unscaledTime * 1000f);

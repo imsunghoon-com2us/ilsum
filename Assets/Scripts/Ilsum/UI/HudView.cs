@@ -113,6 +113,12 @@ namespace Ilsum
             _worldImg.rectTransform.sizeDelta = new Vector2(cssW, cssH);
         }
 
+        /// <summary>서브픽셀 스크롤: 월드 이미지를 소수점 이동분만큼 밀어 부드럽게 보이게 한다.</summary>
+        public void SetWorldOffset(Vector2 css)
+        {
+            _worldImg.rectTransform.anchoredPosition = css;
+        }
+
         void BuildVignettes()
         {
             _slowVig = UiKit.Img("SlowVig", _root, UiKit.Vignette, new Color(60f / 255f, 110f / 255f, 200f / 255f, 0f));
