@@ -3,22 +3,22 @@ using UnityEngine;
 namespace Ilsum
 {
     /// <summary>
-    /// 픽셀 퍼펙트 월드 뷰. 월드를 저해상도 RenderTexture 에 그리고 point 필터로 정수배 확대해 보여준다.
-    ///  - 월드 1픽셀 = K.WorldPerPx 고정 → 스프라이트 크기가 충돌 크기와 항상 일치
-    ///  - 화면 확대 배수 k(디바이스 px / RT px)는 정수 (원본의 S 스케일에 가장 가깝게 양자화)
-    ///  - 카메라는 픽셀 격자에 스냅하고, 남는 소수점 이동분은 확대된 이미지를 디바이스 픽셀 단위로 밀어 보정한다
-    ///    → 스프라이트는 또렷하게 유지하면서 배경 스크롤은 끊기지 않고 부드럽다(서브픽셀 스크롤).
-    /// 필 레이트(가산 블렌드 오버드로우)가 크게 줄어 모바일 성능에도 유리하다.
+    /// 픽셀 퍼펙트 월드 뷰. 월드를 "디바이스 해상도" RenderTexture 에 그리고 1:1 로 보여준다.
+    ///  - 도트 1칸(월드 K.WorldPerPx) = 정수 k 디바이스 픽셀 → 스프라이트는 point 샘플링으로 또렷한 정사각 도트
+    ///  - 도트가 아닌 요소(무기·이펙트·빛무리·그림자·파티클)는 도트 격자에 갇히지 않고 디바이스 해상도로 매끈하게 그려진다
+    ///  - 카메라는 디바이스 픽셀 격자에 스냅 → 별도 이미지 보정 없이 스크롤이 부드럽다
+    /// (이전에는 도트 1칸 = RT 1픽셀의 저해상도 RT 를 k 배 확대해 모든 요소가 굵은 도트로 뭉개졌다.)
     /// </summary>
     public sealed class PixelView
     {
         public RenderTexture RT { get; private set; }
-        /// <summary>RT 한 픽셀이 차지하는 디바이스 픽셀 수 (정수)</summary>
+        /// <summary>도트 한 칸이 차지하는 디바이스 픽셀 수 (정수). RT 는 도트 한 칸당 K_ x K_ 텍셀을 가진다.</summary>
         public int K_ { get; private set; } = 2;
+        /// <summary>화면을 덮는 도트 격자의 크기 (도트 단위). RT 텍셀 크기는 Width*K_ x Height*K_</summary>
         public int Width { get; private set; }
         public int Height { get; private set; }
 
-        /// <summary>서브픽셀 스크롤 보정: 월드 이미지를 밀어야 하는 양 (CSS px, UI 좌표계 y 위가 +)</summary>
+        /// <summary>(호환용) 월드 이미지 보정량. RT 가 디바이스 해상도라 항상 0.</summary>
         public Vector2 ImageOffsetCss { get; private set; }
 
         int _lastScreenW = -1, _lastScreenH = -1, _lastK = -1;
@@ -32,14 +32,14 @@ namespace Ilsum
             _lastScreenW = sw; _lastScreenH = sh; _lastK = k;
             K_ = k;
 
-            // 화면을 덮도록 올림 + 서브픽셀 스크롤용 여분 1픽셀(양쪽), 중앙 정렬을 위해 짝수로 맞춘다.
+            // 화면을 덮도록 올림 + 여분 1도트(양쪽), 중앙 정렬을 위해 짝수로 맞춘다.
             int w = Mathf.CeilToInt((float)sw / k) + 2, h = Mathf.CeilToInt((float)sh / k) + 2;
             w += w & 1; h += h & 1;
             Width = w; Height = h;
 
             if (RT != null) { cam.targetTexture = null; RT.Release(); Object.Destroy(RT); }
             // URP 렌더 그래프는 출력 RT 에 깊이 버퍼를 요구한다 (경고 방지, 16비트면 충분)
-            RT = new RenderTexture(w, h, 16, RenderTextureFormat.ARGB32)
+            RT = new RenderTexture(w * k, h * k, 16, RenderTextureFormat.ARGB32)
             {
                 filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, antiAliasing = 1, useMipMap = false, name = "IlsumPixelRT"
             };
@@ -53,25 +53,21 @@ namespace Ilsum
 
         float _contX, _contY;   // 화면에 실제로 보이는 연속 카메라 위치(월드, y 위가 +)
 
-        /// <summary>월드 크기(세로 반)와 카메라 위치(픽셀 스냅 + 서브픽셀 보정, 흔들림은 정수 픽셀)를 적용한다.</summary>
+        /// <summary>월드 크기(세로 반)와 카메라 위치(디바이스 픽셀 스냅, 흔들림은 도트 단위 정수)를 적용한다.</summary>
         public void Apply(Camera cam, float simCamX, float simCamY, float shk)
         {
             float px = Ilsum.K.WorldPerPx;
             cam.orthographicSize = Height * 0.5f * px;
 
-            // 흔들림은 RT 정수 픽셀 단위로만 (shk 는 CSS px)
+            // 흔들림은 도트 정수 단위로만 (shk 는 CSS px) — 칙칙 끊기는 레트로 느낌 유지
             float shakePx = shk / CssPerPx;
             int ox = Mathf.RoundToInt((Random.value - 0.5f) * 2f * shakePx);
             int oy = Mathf.RoundToInt((Random.value - 0.5f) * 2f * shakePx);
 
             float cx = simCamX - ox * px, cy = -simCamY + oy * px;      // 원하는 연속 카메라 위치 (월드, y 위가 +)
-            float sx = Mathf.Round(cx / px) * px, sy = Mathf.Round(cy / px) * px;   // 격자에 스냅한 위치
-            cam.transform.position = new Vector3(sx, sy, -10f);
-
-            // 스냅으로 잘려 나간 소수점 이동분(RT 픽셀 단위)만큼 확대 이미지를 반대로 민다
-            float fx = (cx - sx) / px, fy = (cy - sy) / px;
-            float css = CssPerPx;
-            ImageOffsetCss = new Vector2(-fx * css, -fy * css);
+            float unit = px / K_;                                       // 디바이스 픽셀 1칸의 월드 크기
+            cam.transform.position = new Vector3(Mathf.Round(cx / unit) * unit, Mathf.Round(cy / unit) * unit, -10f);
+            ImageOffsetCss = Vector2.zero;
             _contX = cx; _contY = cy;
         }
 

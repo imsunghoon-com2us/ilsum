@@ -6,7 +6,7 @@ namespace Ilsum
     /// <summary>
     /// 씬의 유일한 진입점. 시뮬레이션/렌더러/HUD/입력/오디오를 생성하고 매 프레임 순서대로 구동한다.
     /// 머티리얼과 폰트는 에디터 메뉴 Ilsum/Setup 이 만든 에셋을 인스펙터로 연결한다.
-    /// 월드는 저해상도 RenderTexture(PixelView)에 그려지고, HUD 캔버스가 그것을 정수배로 확대해 보여준다.
+    /// 월드는 디바이스 해상도 RenderTexture(PixelView)에 그려지고, HUD 캔버스가 그것을 1:1 로 보여준다.
     /// </summary>
     public sealed class GameBootstrap : MonoBehaviour
     {

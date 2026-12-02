@@ -81,7 +81,8 @@ namespace Ilsum.EditorTools
             var cam = camGo.AddComponent<Camera>();
             cam.orthographic = true; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = K.Hex(0x08060c);
             cam.nearClipPlane = 0.1f; cam.farClipPlane = 50f;
-            var rt = new RenderTexture(rtW, rtH, 16, RenderTextureFormat.ARGB32) { filterMode = FilterMode.Point };
+            // 게임(PixelView)과 같이 RT 는 디바이스 해상도: 도트 1칸 = k x k 텍셀
+            var rt = new RenderTexture(rtW * k, rtH * k, 16, RenderTextureFormat.ARGB32) { filterMode = FilterMode.Point };
             cam.targetTexture = rt;
 
             var gfx = new Gfx(alpha, add, spriteMat, root.transform);
@@ -127,27 +128,20 @@ namespace Ilsum.EditorTools
                 // 카메라/렌더 (GameBootstrap/PixelView 와 동일한 변환: 월드 1픽셀 = WorldPerPx, 카메라 픽셀 스냅)
                 float px = K.WorldPerPx;
                 cam.orthographicSize = rtH * 0.5f * px;
-                camGo.transform.position = new Vector3(Mathf.Round(sim.cam.x / px) * px, Mathf.Round(-sim.cam.y / px) * px, -10f);
+                float unit = px / k;
+                camGo.transform.position = new Vector3(Mathf.Round(sim.cam.x / unit) * unit, Mathf.Round(-sim.cam.y / unit) * unit, -10f);
                 scene.Draw(sim, rtW * px * 0.5f + 40f, rtH * px * 0.5f + 40f, t * 1000f);
                 cam.Render();
 
-                // RT(저해상도)를 읽어 정수배(nearest)로 확대해 PNG 로 저장 — 화면에 보이는 모습과 같다
+                // RT 는 이미 디바이스 해상도 — 그대로 PNG 로 저장 (화면에 보이는 모습과 같다)
+                int outW = rtW * k, outH = rtH * k;
                 var prev = RenderTexture.active;
                 RenderTexture.active = rt;
-                var small = new Texture2D(rtW, rtH, TextureFormat.RGB24, false) { filterMode = FilterMode.Point };
-                small.ReadPixels(new Rect(0, 0, rtW, rtH), 0, 0);
-                small.Apply();
-                RenderTexture.active = prev;
-
-                var src = small.GetPixels32();
-                int outW = rtW * k, outH = rtH * k;
                 var big = new Texture2D(outW, outH, TextureFormat.RGB24, false);
-                var dst = new Color32[outW * outH];
-                for (int y = 0; y < outH; y++)
-                    for (int x = 0; x < outW; x++) dst[y * outW + x] = src[(y / k) * rtW + (x / k)];
-                big.SetPixels32(dst); big.Apply();
+                big.ReadPixels(new Rect(0, 0, outW, outH), 0, 0);
+                big.Apply();
+                RenderTexture.active = prev;
                 System.IO.File.WriteAllBytes(pngPath, big.EncodeToPNG());
-                UnityEngine.Object.DestroyImmediate(small);
                 UnityEngine.Object.DestroyImmediate(big);
                 log += string.Format(" | pixel k={0} rt={1}x{2}", k, rtW, rtH);
             }
