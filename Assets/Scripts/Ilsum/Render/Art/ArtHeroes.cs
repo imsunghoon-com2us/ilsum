@@ -45,97 +45,96 @@ namespace Ilsum
         // 3/4 정면 머리 (11행)
         static readonly string[] DownHead =
         {
-            "...k.kk.kk......",
-            "..kHkHhHHHHk....",
-            "..kHhhHHHHHHk...",
-            "..kHHHHHHHHHHk..",
-            "..kRRrRRRRRRgk..",
-            "..kHSSSSSSSSsk..",
-            "..kHsssssEsEsk..",
-            "..kHsssssesesk..",
-            "..kdkSSSSSSSk...",
+            "...kk.kk.k......",
+            "..kHhHkHHHHk....",
+            "..kHhHHHHHHHHk..",
+            "..kRRrRRRRRRRk..",
+            "..kHsSSSSSSSsk..",
+            "..kHsssssssEsk..",
+            "..kHsssssssesk..",
+            "..kdkssssssssk..",
+            "...kkSSSSSSkk...",
         };
         static readonly string[] DownTorso =
         {
-            "..kmmmkRRRRkk...",
-            ".kmmMMkRrRRRRk..",
-            ".kRRDDkRRRRRDDk.",
-            ".kRRDDkRRRRRDDk.",
-            ".kRDDkRRRRRRDDk.",
-            ".kssSkRRRRRRDDk.",
-            ".kssSkGgGgGgGGk.",
-            "..kkkkDDDDDDkk..",
+            ".kMmmmkRRRRkmmmk",
+            ".kmmMMkRrRRRkMMk",
+            ".kRRDDkRRRRRkDRk",
+            ".kRRDDkRRRRRkDRk",
+            ".kRDSkRRRRRRkSDk",
+            ".kssSkGgggGGkssk",
+            ".kssSkRRRRRRkssk",
+            ".kkkkkRRRRRRkkk.",
+            "...kDRRRRRRDDk..",
         };
         static readonly string[] LegsStand =
         {
-            "...kDDRRRRDDk...",
-            "...kRDDkkRRDk...",
-            "...kRDDkkRRDk...",
-            "...kbbbk.kbbbk..",
-            "...kbBBk.kbBBk..",
-            "..kBBBBk.kBBBBk.",
-            "..kkkkkk.kkkkkk.",
+            "...kDRRkkRRDk...",
+            "..kRRDDk.kDRRRk.",
+            ".kbbbbbk.kbbbbbk",
+            ".kbBBBBk.kbBBBBk",
+            ".kBBBBBk.kBBBBBk",
+            ".kkkkkkk.kkkkkkk",
         };
         // 왼발 앞, 오른발 뒤(들림)
         static readonly string[] LegsA =
         {
-            "...kDDRRRRDDk...",
-            "..kRDDkk.kRDDk..",
-            "..kRDDkk.kRDDk..",
-            "..kbbbk...kbbk..",
-            ".kbBBbk...kBBk..",
-            ".kBBBBk...kkk...",
-            ".kkkkkk.........",
+            "...kDRRkkRRDk...",
+            "..kRRDDk.kRRDk..",
+            ".kbbbbbk.kbbbk..",
+            ".kbBBBBk.kBBBBk.",
+            ".kBBBBBk.kkkkkk.",
+            ".kkkkkkk........",
         };
         // 오른발 앞, 왼발 뒤(들림)
         static readonly string[] LegsB =
         {
-            "...kDDRRRRDDk...",
-            "..kRDk.kkkRDDk..",
-            "..kRDk.kkkRDDk..",
-            "..kbbk....kbbbk.",
-            "..kBBk....kbBBbk",
-            "..kkk.....kBBBBk",
-            "..........kkkkkk",
+            "...kDRRkkRRDk...",
+            "..kbbbk.kDRRDDk.",
+            ".kBBBBk.kbbbbbk.",
+            ".kkkkkk.kbBBBBBk",
+            "........kBBBBBBk",
+            "........kkkkkkkk",
         };
 
         // 후면 머리/상체
         static readonly string[] UpHead =
         {
-            "...k.kk.k.......",
-            "..kHkHhHHHHk....",
-            "..kHhHHHhHHHk...",
+            "...k.k.kk.......",
+            "..kHhHkHHHHk....",
+            "..kHhHHHHhHHHk..",
+            "..kRRrRRRRRRRk..",
             "..kHHHHHHHHHHk..",
-            "..kRRRRRRRRRRk..",
-            "..kRDHHHHHHHHk..",
             "..kHHHhHHHHHHk..",
-            "..kHHHHHHHdHk...",
-            "..kdkSSSSSkd....",
+            "..kHHHHHHHHdHk..",
+            "..kdHHHHHHHHdk..",
+            "...kkSSSSSSkk...",
         };
         static readonly string[] UpTorso =
         {
-            "..kmmmkRRRRkmmk.",
-            ".kmmMMkRrRRkMMmk",
-            ".kRRDDkRRRRkDRRk",
-            ".kRRDDkRRRRkDRRk",
-            ".kRDDkkRRRRkkDRk",
+            ".kMmmmkRRRRkmmmk",
+            ".kmmMMkRrRRRkMMk",
+            ".kRRDDkRRRRRkDRk",
+            ".kRRDDkRRRRRkDRk",
+            ".kRDSkRRRRRRkSDk",
+            ".kssSkGgggGGkssk",
             ".kssSkRRRRRRkssk",
-            ".kkkkGgGgGgGkkk.",
-            "..kkkDDDDDDkkk..",
+            ".kkkkkRRRRRRkkk.",
+            "...kDRRRRRRDDk..",
         };
 
         // 측면 (오른쪽을 봄): 눈 1개가 앞 가장자리에서 2칸 안쪽, 코 1점
         static readonly string[] SideHead =
         {
-            "...k.kk.k.......",
-            "..kHkHHkHkk.....",
-            "..kHhHhHHHHk....",
-            "..kHHHHHHHHHHk..",
-            "..kRRRRRRRRRgk..",
-            "..kHHSSSSSSssk..",
-            "..kHHsssssEssk..",
-            "..kHHsssssessk..",
-            "..kHkSSSSSSk....",
+            "...kk.kk.k......",
+            "..kHhHkHHHHk....",
+            "..kHhHHHHHHHHk..",
+            "..kRRrRRRRRRRk..",
+            "..kHsSSSSSSSsk..",
+            "..kHsssssssEsk..",
+            "..kHsssssssesk..",
+            "..kdkssssssssk..",
+            "...kkSSSSSSkk...",
         };
         static readonly string[] SideTorso =
         {
@@ -143,16 +142,16 @@ namespace Ilsum
             "...kmMMmkRRRk...",
             "...kRDDkRRRRRk..",
             "...kRDDkRRRRRk..",
+            "...kRDDkRRRRRk..",
             "...kssSkRRRkssk.",
-            "...kkkkkRRRkssk.",
-            "....kkkGgGGgkk..",
-            "....kDDDDDDDk...",
+            "...kkkkkGgGGgkk.",
+            "....kDRRRRRDk...",
+            "....kDRRRRRDDk..",
         };
         static readonly string[] SideLegsStand =
         {
             "....kDRRRRDk....",
-            "....kRDDRDDk....",
-            "....kRDDRDDk....",
+            "....kRRDRDDk....",
             "....kbbbbbbk....",
             "....kbBBBBbk....",
             "....kBBBBBBBk...",
@@ -161,22 +160,20 @@ namespace Ilsum
         static readonly string[] SideLegs1 =
         {
             "....kDRRRRDk....",
-            "...kRDkkRDDk....",
-            "...kRDkkRDDk....",
-            "..kbbk.kbbbk....",
-            ".kbBBk..kBBbk...",
-            ".kBBBk...kBBBBk.",
-            ".kkkkk...kkkkkk.",
+            "..kRRk..kRDDk...",
+            "..kbbbk..kbbbk..",
+            ".kbBBBk...kBBBBk",
+            ".kBBBBk...kBBBBk",
+            ".kkkkkk...kkkkkk",
         };
         static readonly string[] SideLegs2 =
         {
             "....kDRRRRDk....",
-            "....kRDkkRDDk...",
-            "....kRDkkRDDk...",
-            "...kbbbk.kbbk...",
-            "..kbBBbk.kBBk...",
-            "..kBBBBBk.kkk...",
-            "..kkkkkkk.......",
+            "...kRRDk.kRRk...",
+            "..kbbbbk.kbbk...",
+            "..kBBBBBk.kBBk..",
+            "..kkkkkkk.kkkk..",
+            "................",
         };
 
         static void RegisterWarrior()
