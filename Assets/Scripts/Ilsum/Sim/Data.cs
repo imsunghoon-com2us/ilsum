@@ -37,8 +37,8 @@ namespace Ilsum
         /// 아레나 안쪽(±Bound = 1240)이 정확히 34칸(16px 타일)이 되도록 맞춘다.
         /// </summary>
         public const int TilePx = 16;            // 타일 한 칸의 픽셀 크기 (16px 손도트 타일)
-        public const int TilesAcross = 32;       // 아레나 한 변의 타일 수 (32 x 16px = 512px)
-        public const float WorldPerPx = (Bound * 2f) / (TilesAcross * TilePx);   // ≈ 2.42 (영웅 본체 약 70 월드단위)
+        public const int TilesAcross = 27;       // 아레나 한 변의 타일 수 (27 x 16px = 432px)
+        public const float WorldPerPx = (Bound * 2f) / (TilesAcross * TilePx);   // ≈ 2.87 (영웅 16x24 도트 ≈ 69 월드단위)
 
         public static Color32 Hex(uint rgb, byte a = 255)
         {

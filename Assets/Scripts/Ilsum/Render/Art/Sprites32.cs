@@ -26,6 +26,51 @@ namespace Ilsum
             return o;
         }
 
+        /// <summary>반폭(8열) 행들을 거울상으로 이어 16열로 만든다 (16x24 캐릭터용). 비대칭은 Over 로 덧그린다.</summary>
+        public static string[] Mirror8(string[] half, string name)
+        {
+            var o = new string[half.Length];
+            for (int i = 0; i < half.Length; i++)
+            {
+                string h = Fix(half[i], 8, name, i);
+                var r = h.ToCharArray(); Array.Reverse(r);
+                o[i] = h + new string(r);
+            }
+            return o;
+        }
+
+        /// <summary>
+        /// 열 범위 [x0, x1] 의 글자를 map 으로 치환한다. 거울상으로 만든 대칭 스프라이트에 좌상단 광원을 입힐 때 쓴다
+        /// (예: 오른쪽 가장자리는 한 톤 어둡게, 왼쪽 가장자리는 한 톤 밝게). 외곽선 'k' 와 map 에 없는 글자는 그대로 둔다.
+        /// </summary>
+        public static string[] Remap(string[] rows, int x0, int x1, System.Collections.Generic.Dictionary<char, char> map)
+        {
+            var o = (string[])rows.Clone();
+            for (int y = 0; y < o.Length; y++)
+            {
+                var r = o[y].ToCharArray();
+                for (int x = x0; x <= x1 && x < r.Length; x++)
+                {
+                    char to;
+                    if (map.TryGetValue(r[x], out to)) r[x] = to;
+                }
+                o[y] = new string(r);
+            }
+            return o;
+        }
+
+        /// <summary>16열 행들을 좌우 반전한다.</summary>
+        public static string[] Flip16(string[] rows, string name)
+        {
+            var o = new string[rows.Length];
+            for (int i = 0; i < rows.Length; i++)
+            {
+                var r = Fix(rows[i], 16, name, i).ToCharArray(); Array.Reverse(r);
+                o[i] = new string(r);
+            }
+            return o;
+        }
+
         /// <summary>32열 행들을 좌우 반전한다.</summary>
         public static string[] Flip(string[] full, string name)
         {

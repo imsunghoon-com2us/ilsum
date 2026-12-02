@@ -37,10 +37,10 @@ namespace Ilsum
 
         // 스프라이트 셀 크기 / 발 바닥 행 / 머리 높이(발 기준 px) — EType 순서: Grunt, Dasher(유령), Brute(악마), Boss(사신)
         static readonly int[] EnemyCell = { 32, 32, 32, 64 };
-        static readonly int[] EnemyFoot = { 29, 28, 30, 58 };
-        static readonly float[] EnemyHeadPx = { 27f, 26f, 28f, 52f };
+        static readonly int[] EnemyFoot = { 27, 28, 30, 58 };
+        static readonly float[] EnemyHeadPx = { 22f, 26f, 28f, 52f };
         const int HeroCell = ArtHeroes.Cell, HeroFoot = ArtHeroes.FootRow;
-        const float HeroHeadPx = 29f;
+        const float HeroHeadPx = 24f;
 
         public SceneRenderer(Gfx gfx)
         {
