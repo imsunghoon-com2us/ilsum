@@ -4,7 +4,11 @@ using UnityEngine;
 
 namespace Ilsum
 {
-    /// <summary>원본 render() 의 월드 드로잉 부분(바닥/적/플레이어/이펙트)을 Gfx 로 옮긴 것.</summary>
+    /// <summary>
+    /// 월드 렌더러 (고전 던전 크롤러 풍 픽셀아트).
+    /// 레이어: Ground(타일) → Shapes(그림자/텔레그래프) → Sprites(아이템/적/영웅) → Overlay(HP바/경고/무기) → Additive(이펙트).
+    /// 모든 월드 그리기는 저해상도 RT 로 가므로 도형 이펙트도 자동으로 픽셀화된다.
+    /// </summary>
     public sealed class SceneRenderer
     {
         readonly Gfx g;
@@ -13,45 +17,99 @@ namespace Ilsum
         static readonly Comparison<Enemy> ByY = (a, b) => a.y.CompareTo(b.y);
 
         static readonly Color32 White = new Color32(255, 255, 255, 255);
+        static readonly Color32 Shadow = Gfx.Rgba(0, 0, 0, 0.4f);
 
-        public SceneRenderer(Gfx gfx) { g = gfx; }
+        // 스프라이트 캐시 (이름 조회를 매 프레임 하지 않도록)
+        readonly SpriteRef[] _floor = new SpriteRef[3];
+        SpriteRef _wall, _skull;
+        readonly SpriteRef[] _torch = new SpriteRef[2];
+        readonly SpriteRef[] _coin = new SpriteRef[2];
+        readonly SpriteRef[] _fire = new SpriteRef[2];
+        // 영웅: [뷰 down/up/side][프레임] + 피격 실루엣
+        readonly SpriteRef[,] _hero = new SpriteRef[3, 2];
+        readonly SpriteRef[,] _heroF = new SpriteRef[3, 2];
+        // 적: [EType][프레임] + 피격 실루엣
+        readonly SpriteRef[,] _enemy = new SpriteRef[4, 2];
+        readonly SpriteRef[,] _enemyF = new SpriteRef[4, 2];
+
+        const float Tile = 16f * K.WorldPerPx;   // 타일 한 칸의 월드 크기
+
+        public SceneRenderer(Gfx gfx)
+        {
+            g = gfx;
+            for (int i = 0; i < 3; i++) _floor[i] = PixelArt.Get("floor" + i);
+            _wall = PixelArt.Get("wall"); _skull = PixelArt.Get("skull");
+            for (int i = 0; i < 2; i++)
+            {
+                _torch[i] = PixelArt.Get("torch" + i);
+                _coin[i] = PixelArt.Get("coin" + i);
+                _fire[i] = PixelArt.Get("fire" + i);
+            }
+            string[] views = { "down", "up", "side" };
+            for (int v = 0; v < 3; v++)
+                for (int f = 0; f < 2; f++)
+                {
+                    _hero[v, f] = PixelArt.Get("hero_w_" + views[v] + f);
+                    _heroF[v, f] = PixelArt.Get("hero_w_" + views[v] + f + "#f");
+                }
+            string[] en = { "grunt", "ghost", "demon", "death" };    // EType 순서: Grunt, Dasher, Brute, Boss
+            for (int t = 0; t < 4; t++)
+                for (int f = 0; f < 2; f++)
+                {
+                    _enemy[t, f] = PixelArt.Get(en[t] + f);
+                    _enemyF[t, f] = PixelArt.Get(en[t] + f + "#f");
+                }
+        }
+
+        static int Hash(int x, int y)
+        {
+            unchecked { return ((x * 73856093) ^ (y * 19349663)) & 0x7fffffff; }
+        }
 
         /// <param name="hw">화면 반폭(월드 단위, 여유 포함)</param>
         /// <param name="hh">화면 반높이(월드 단위, 여유 포함)</param>
-        /// <param name="nowMs">깜빡임 연출용 시간(ms)</param>
+        /// <param name="nowMs">애니메이션/깜빡임용 시간(ms)</param>
         public void Draw(GameSim s, float hw, float hh, float nowMs)
         {
             g.Begin();
-            DrawFloor(s.cam.x - hw, s.cam.y - hh, s.cam.x + hw, s.cam.y + hh);
+            DrawGround(s, hw, hh, nowMs);
             if (s.state == GState.Title) { g.End(); return; }
 
-            var orbCol = K.Gold; var orbHi = K.Hex(0xfff3b0);
+            // ── Shapes: 그림자 + 텔레그래프 ──
+            g.Use(Layer.Shapes);
+            for (int i = 0; i < s.enemies.Count; i++)
+            {
+                var e = s.enemies[i];
+                if (e.spawnT <= 0f) g.Ellipse(e.x, e.y + e.r * 0.5f, e.r * 1.05f, e.r * 0.6f, Shadow);
+                DrawTelegraph(e, nowMs);
+            }
+            var P = s.P;
+            g.Ellipse(P.x, P.y + P.r * 0.5f, P.r * 1.05f, P.r * 0.6f, Shadow);
+
+            // ── Sprites ──
+            g.Use(Layer.Sprites);
             for (int i = 0; i < s.orbs.Count; i++)
             {
                 var o = s.orbs[i];
-                g.Circle(o.x, o.y, 3.6f, orbCol);
-                g.Circle(o.x - 1f, o.y - 1f, 1.3f, orbHi);
+                g.Sprite(_coin[((int)(nowMs / 130f) + i) & 1], o.x, o.y, White);
             }
-
-            for (int i = 0; i < s.enemies.Count; i++) DrawTelegraph(s.enemies[i], nowMs);
-
             _sorted.Clear();
             _sorted.AddRange(s.enemies);
             _sorted.Sort(ByY);
-            for (int i = 0; i < _sorted.Count; i++) DrawEnemy(_sorted[i], nowMs);
-
-            var bGlow = Gfx.Rgba(255, 60, 80, 0.35f); var bCore = K.Hex(0xff5468);
+            for (int i = 0; i < _sorted.Count; i++) DrawEnemy(_sorted[i]);
             for (int i = 0; i < s.bullets.Count; i++)
             {
                 var b = s.bullets[i];
-                g.Circle(b.x, b.y, b.r + 4f, bGlow);
-                g.Circle(b.x, b.y, b.r, bCore);
-                g.Circle(b.x, b.y, b.r * 0.4f, White);
+                g.Sprite(_fire[((int)(nowMs / 90f) + i) & 1], b.x, b.y, White);
             }
-
             DrawPlayer(s, nowMs);
 
-            // 가산 블렌드 레이어: 이펙트 + 파티클
+            // ── Overlay: 경고 표시, 기절 별, HP 바, 무기 ──
+            g.Use(Layer.Overlay);
+            for (int i = 0; i < s.enemies.Count; i++) DrawEnemyOverlay(s.enemies[i], nowMs);
+            DrawWeapon(P);
+
+            // ── Additive: 이펙트 + 파티클 ──
             g.Additive();
             for (int i = 0; i < s.fx.Count; i++) DrawFx(s.fx[i]);
             for (int i = 0; i < s.parts.Count; i++)
@@ -66,22 +124,44 @@ namespace Ilsum
             g.End();
         }
 
-        // ───────── 바닥 ─────────
-        void DrawFloor(float vx0, float vy0, float vx1, float vy1)
+        // ───────── 던전 바닥/벽 ─────────
+        void DrawGround(GameSim s, float hw, float hh, float nowMs)
         {
+            g.Use(Layer.Ground);
             const float B = K.Bound;
-            g.Rect(-B, -B, B * 2f, B * 2f, K.Ink2);
-            var grid = Gfx.Rgba(70, 86, 170, 0.18f);
-            float x0 = Mathf.Max(-B, Mathf.Floor(vx0 / 80f) * 80f), x1 = Mathf.Min(B, vx1);
-            float y0 = Mathf.Max(-B, Mathf.Floor(vy0 / 80f) * 80f), y1 = Mathf.Min(B, vy1);
-            for (float x = x0; x <= x1; x += 80f) g.Line(x, y0, x, y1, 1f, grid, false);
-            for (float y = y0; y <= y1; y += 80f) g.Line(x0, y, x1, y, 1f, grid, false);
-            var ringCol = Gfx.Rgba(120, 140, 255, 0.14f);
-            g.Ring(0f, 0f, 220f, 2f, ringCol);
-            g.Ring(0f, 0f, 130f, 2f, ringCol);
-            g.Ring(0f, 0f, 300f, 3f, Gfx.Rgba(196, 32, 47, 0.2f));
-            g.RectStroke(-B, -B, B * 2f, B * 2f, 10f, Gfx.Rgba(90, 110, 255, 0.2f));
-            g.RectStroke(-B, -B, B * 2f, B * 2f, 3f, K.Hex(0x4a5cd0));
+            float vx0 = s.cam.x - hw, vx1 = s.cam.x + hw, vy0 = s.cam.y - hh, vy1 = s.cam.y + hh;
+            int n = K.TilesAcross;
+            int i0 = Mathf.Max(-1, Mathf.FloorToInt((vx0 + B) / Tile)), i1 = Mathf.Min(n, Mathf.FloorToInt((vx1 + B) / Tile));
+            int j0 = Mathf.Max(-1, Mathf.FloorToInt((vy0 + B) / Tile)), j1 = Mathf.Min(n, Mathf.FloorToInt((vy1 + B) / Tile));
+
+            for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++)
+                {
+                    float cx = -B + (i + 0.5f) * Tile, cy = -B + (j + 0.5f) * Tile;
+                    bool wall = i < 0 || i >= n || j < 0 || j >= n;
+                    if (wall)
+                    {
+                        g.Sprite(_wall, cx, cy, White);
+                        // 벽 4면에 일정 간격으로 횃불
+                        bool onTop = j < 0 || j >= n, onSide = i < 0 || i >= n;
+                        int along = onTop ? i : j;
+                        if (!(onTop && onSide) && along >= 0 && along < n && along % 8 == 4)
+                        {
+                            int f = ((int)(nowMs / 170f) + along) & 1;
+                            g.Sprite(_torch[f], cx, cy, White);
+                            g.Use(Layer.Additive);
+                            float flick = 0.85f + 0.15f * Mathf.Sin(nowMs * 0.012f + along);
+                            g.Circle(cx, cy, 46f * flick, Gfx.Rgba(255, 150, 60, 0.07f));
+                            g.Circle(cx, cy, 24f * flick, Gfx.Rgba(255, 190, 90, 0.10f));
+                            g.Use(Layer.Ground);
+                        }
+                        continue;
+                    }
+                    int h = Hash(i, j);
+                    int v = (h % 13 == 0) ? 2 : (h & 1);
+                    g.Sprite(_floor[v], cx, cy, White);
+                    if (h % 97 == 5) g.Sprite(_skull, cx, cy + 2f, White);   // 드문 해골 장식
+                }
         }
 
         // ───────── 도형 헬퍼 ─────────
@@ -97,7 +177,7 @@ namespace Ilsum
             }
         }
 
-        // ───────── 적 예고(텔레그래프) ─────────
+        // ───────── 적 예고(텔레그래프) — 가독성을 위해 도형 유지 ─────────
         void DrawTelegraph(Enemy e, float nowMs)
         {
             if (e.state != EState.Wind) return;
@@ -136,70 +216,38 @@ namespace Ilsum
                 g.Circle(e.x, e.y, R, fill);
                 g.Ring(e.x, e.y, R, 2f, stroke);
             }
-
-            // 머리 위 '!' 표시
-            var bang = win ? White : K.Danger;
-            float bx = e.x, by = e.y - e.r - 14f;
-            g.Line(bx, by - 8f, bx, by + 1f, 4f, bang, true);
-            g.Circle(bx, by + 7f, 2.4f, bang);
         }
 
         // ───────── 적 ─────────
-        void DrawEnemy(Enemy e, float nowMs)
+        void DrawEnemy(Enemy e)
         {
-            var t = K.Enemy[(int)e.type];
+            int t = (int)e.type;
+            int f = ((int)(e.walk / 7f)) & 1;
+            bool flipX = Mathf.Cos(e.face) < 0f;
+            float oy = e.boss ? -8f : -4f;
+
             if (e.spawnT > 0f)
             {
                 float p = 1f - e.spawnT / 0.7f;
-                g.Ring(e.x, e.y, e.r * (2f - p), 2f, Gfx.A(t.acc, 0.85f));
-                g.Circle(e.x, e.y, e.r, Gfx.A(t.col, p * 0.5f));
+                g.Sprite(_enemy[t, 0], e.x, e.y + oy, Gfx.A(White, p * 0.5f), flipX);
                 return;
             }
-            g.Ellipse(e.x, e.y + e.r * 0.5f, e.r * 1.05f, e.r * 0.6f, Gfx.Rgba(0, 0, 0, 0.35f));
             bool flash = e.flash > 0f;
-            Color32 body = flash ? White : t.col, edge = flash ? White : t.acc;
-            const float LW = 2.2f;
+            Color32 tint = e.type == EType.Dasher ? Gfx.A(White, 0.88f) : White;   // 유령은 살짝 투명
+            g.Sprite(flash ? _enemyF[t, f] : _enemy[t, f], e.x, e.y + oy, flash ? White : tint, flipX);
+        }
 
-            g.Xf(e.x, e.y, e.face);
-            if (e.type == EType.Grunt)
+        void DrawEnemyOverlay(Enemy e, float nowMs)
+        {
+            if (e.spawnT > 0f) return;
+            if (e.state == EState.Wind)
             {
-                g.Circle(0f, 0f, e.r, body);
-                g.Ring(0f, 0f, e.r, LW, edge);
+                bool win = e.st <= 0.42f;
+                var bang = win ? White : K.Danger;
+                float bx = e.x, by = e.y - e.r - 14f - (e.boss ? 14f : 0f);
+                g.Line(bx, by - 8f, bx, by + 1f, 4.5f, bang, true);
+                g.Circle(bx, by + 7f, 2.6f, bang);
             }
-            else
-            {
-                if (e.type == EType.Dasher)
-                {
-                    _pts.Clear();
-                    _pts.Add(new Vector2(e.r * 1.3f, 0f));
-                    _pts.Add(new Vector2(-e.r, e.r * 0.95f));
-                    _pts.Add(new Vector2(-e.r * 0.5f, 0f));
-                    _pts.Add(new Vector2(-e.r, -e.r * 0.95f));
-                }
-                else if (e.type == EType.Brute) BuildPoly(6, e.r, 0f, 0f);
-                else BuildPoly(8, e.r, 0f, 1.22f);
-                g.Fan(0f, 0f, _pts, body);
-                g.PolyStroke(_pts, LW, edge);
-            }
-
-            if (!flash)
-            {
-                var acc = t.acc;
-                if (e.type == EType.Boss)
-                {
-                    g.Ring(0f, 0f, e.r * 0.55f, 2f, acc);
-                    g.Circle(e.r * 0.3f, -e.r * 0.2f, 3.5f, acc);
-                    g.Circle(e.r * 0.3f, e.r * 0.2f, 3.5f, acc);
-                }
-                else if (e.type == EType.Dasher) g.Circle(e.r * 0.35f, 0f, 2.4f, acc);
-                else
-                {
-                    g.Circle(e.r * 0.4f, -e.r * 0.3f, e.r * 0.15f, acc);
-                    g.Circle(e.r * 0.4f, e.r * 0.3f, e.r * 0.15f, acc);
-                }
-            }
-            g.ResetXf();
-
             if (e.state == EState.Stun)
             {
                 float tt = nowMs / 160f;
@@ -213,8 +261,8 @@ namespace Ilsum
             if (!e.boss && e.hp < e.maxHp)
             {
                 float w = e.r * 2f;
-                g.Rect(e.x - w / 2f, e.y - e.r - 9f, w, 3f, Gfx.Rgba(0, 0, 0, 0.55f));
-                g.Rect(e.x - w / 2f, e.y - e.r - 9f, w * Mathf.Max(0f, e.hp / e.maxHp), 3f, K.Hex(0xff6a78));
+                g.Rect(e.x - w / 2f - 1f, e.y - e.r - 12f, w + 2f, 5f, Gfx.Rgba(0, 0, 0, 0.7f));
+                g.Rect(e.x - w / 2f, e.y - e.r - 11f, w * Mathf.Max(0f, e.hp / e.maxHp), 3f, K.Hex(0xe03a3a));
             }
         }
 
@@ -222,28 +270,36 @@ namespace Ilsum
         void DrawPlayer(GameSim s, float nowMs)
         {
             var P = s.P;
+            // 잔상(대시): 영웅 실루엣을 푸른 틴트로
+            int view; bool flipX;
+            PickView(P.face, out view, out flipX);
             var ghost = K.Hex(0x9fd8ff);
             for (int i = 0; i < s.afters.Count; i++)
             {
                 var a = s.afters[i];
-                g.Circle(a.x, a.y, P.r, Gfx.A(ghost, a.life / a.max * 0.5f));
+                g.Sprite(_heroF[view, 0], a.x, a.y - 4f, Gfx.A(ghost, a.life / a.max * 0.5f), flipX);
             }
+
+            bool moving = Mathf.Sqrt(P.vx * P.vx + P.vy * P.vy) > 20f || P.dashT > 0f;
+            int f = moving ? ((int)(P.walk / 7f)) & 1 : 0;
             bool blink = P.inv > 0f && P.dashT <= 0f && ((int)(nowMs / 70f) & 1) == 1;
+            bool hurtFlash = P.inv > 0.6f && P.dashT <= 0f;           // 피격/패링 직후 잠깐 하얗게
             float al = blink ? 0.45f : 1f;
+            g.Sprite(hurtFlash ? _heroF[view, f] : _hero[view, f], P.x, P.y - 4f, Gfx.A(White, al), flipX);
+        }
 
-            g.Ellipse(P.x, P.y + P.r * 0.5f, P.r * 1.05f, P.r * 0.6f, Gfx.Rgba(0, 0, 0, 0.35f));
+        static void PickView(float face, out int view, out bool flipX)
+        {
+            float c = Mathf.Cos(face), sn = Mathf.Sin(face);
+            flipX = false;
+            if (sn > 0.65f) view = 0;            // 아래(정면)
+            else if (sn < -0.65f) view = 1;      // 위(후면)
+            else { view = 2; flipX = c < 0f; }   // 옆
+        }
 
-            // 목도리
-            float sp = Mathf.Sqrt(P.vx * P.vx + P.vy * P.vy);
-            float bx = -Mathf.Cos(P.face) * (8f + sp * 0.05f), by = -Mathf.Sin(P.face) * (8f + sp * 0.05f);
-            g.Line(P.x, P.y, P.x + bx, P.y + by, 4f, Gfx.A(K.Hex(0xc4202f), al), true);
-
-            // 몸통
-            g.Circle(P.x, P.y, P.r, Gfx.A(K.Paper, al));
-            g.Ring(P.x, P.y, P.r, 2.5f, Gfx.A(K.Hex(0x2a3066), al));
-            g.Circle(P.x + Mathf.Cos(P.face) * 4f, P.y + Mathf.Sin(P.face) * 4f, 5.2f, Gfx.A(K.Hex(0x10142c), al));
-
-            // 검
+        // 전사의 도끼 (M2 에서 직업별 무기로 일반화). 스윙 각도를 따라 회전한다.
+        void DrawWeapon(Player P)
+        {
             float ba = P.face + 0.7f, len = 28f;
             var sw = P.swing;
             if (sw != null)
@@ -253,9 +309,15 @@ namespace Ilsum
                 else if (sw.step == 1) { ba = sw.ang; len = 28f + 34f * Mathf.Sin(p * Mathf.PI); }
                 else ba = sw.ang + sw.sgn * K.TAU * e;
             }
-            float ca = Mathf.Cos(ba), sa = Mathf.Sin(ba);
-            g.Line(P.x + ca * 6f, P.y + sa * 6f, P.x + ca * 12f, P.y + sa * 12f, 4f, Gfx.A(K.Hex(0x6a6f8f), al), true);
-            g.Line(P.x + ca * 12f, P.y + sa * 12f, P.x + ca * len, P.y + sa * len, 3f, Gfx.A(K.Hex(0xe8fbff), al), true);
+            var handle = K.Hex(0x8a5a30); var steel = K.Hex(0xc8d0dc); var edge = K.Hex(0xffffff);
+            g.Xf(P.x, P.y - 2f, ba);
+            g.Line(4f, 0f, len - 3f, 0f, 2.5f, handle, false);
+            // 양날 도끼머리
+            g.Quad(len - 11f, 0f, len - 5f, -8f, len + 2f, -7f, len - 3f, 0f, steel);
+            g.Quad(len - 11f, 0f, len - 3f, 0f, len + 2f, 7f, len - 5f, 8f, steel);
+            g.Line(len - 5f, -8f, len + 2f, -7f, 1.5f, edge, false);
+            g.Line(len - 5f, 8f, len + 2f, 7f, 1.5f, edge, false);
+            g.ResetXf();
         }
 
         // ───────── 이펙트 ─────────

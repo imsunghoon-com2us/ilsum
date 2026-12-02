@@ -60,16 +60,23 @@ namespace Ilsum.EditorTools
             UnityEngine.Random.InitState(seed);
             var alpha = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/IlsumAlpha.mat");
             var add = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/IlsumAdditive.mat");
+            var spriteMat = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/IlsumSprite.mat")) { mainTexture = PixelArt.Atlas };
+
+            // 실제 게임(PixelView)과 같은 규칙: 월드 1픽셀 = K.WorldPerPx, 화면 정수배 k
+            float S = Mathf.Clamp(Mathf.Min(width, height) / 440f, 0.7f, 1.7f);
+            int k = Mathf.Max(1, Mathf.RoundToInt(S * K.WorldPerPx));
+            int rtW = Mathf.CeilToInt((float)width / k), rtH = Mathf.CeilToInt((float)height / k);
+            rtW += rtW & 1; rtH += rtH & 1;
 
             var root = new GameObject("__SimHarness") { hideFlags = HideFlags.HideAndDontSave };
             var camGo = new GameObject("cam"); camGo.transform.SetParent(root.transform);
             var cam = camGo.AddComponent<Camera>();
-            cam.orthographic = true; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = K.Hex(0x05070f);
+            cam.orthographic = true; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = K.Hex(0x08060c);
             cam.nearClipPlane = 0.1f; cam.farClipPlane = 50f;
-            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+            var rt = new RenderTexture(rtW, rtH, 16, RenderTextureFormat.ARGB32) { filterMode = FilterMode.Point };
             cam.targetTexture = rt;
 
-            var gfx = new Gfx(alpha, add, root.transform);
+            var gfx = new Gfx(alpha, add, spriteMat, root.transform);
             var scene = new SceneRenderer(gfx);
             var sim = new GameSim();
             string log = "";
@@ -109,23 +116,32 @@ namespace Ilsum.EditorTools
                     t, sim.state, sim.G.wave, sim.G.kills, sim.G.lvl, sim.G.gold, sim.P.hp, sim.P.maxHp,
                     sim.enemies.Count, sim.parts.Count, sim.fx.Count);
 
-                // 카메라/렌더 (GameBootstrap.Update 와 동일한 변환)
-                float W = width, H = height;
-                float S = Mathf.Clamp(Mathf.Min(W, H) / 440f, 0.7f, 1.7f);
-                float k = 1f / (S * (1f + sim.zoomP));
-                cam.orthographicSize = H * 0.5f * k;
-                camGo.transform.position = new Vector3(sim.cam.x, -sim.cam.y, -10f);
-                scene.Draw(sim, W * 0.5f * k + 30f, H * 0.5f * k + 30f, t * 1000f);
+                // 카메라/렌더 (GameBootstrap/PixelView 와 동일한 변환: 월드 1픽셀 = WorldPerPx, 카메라 픽셀 스냅)
+                float px = K.WorldPerPx;
+                cam.orthographicSize = rtH * 0.5f * px;
+                camGo.transform.position = new Vector3(Mathf.Round(sim.cam.x / px) * px, Mathf.Round(-sim.cam.y / px) * px, -10f);
+                scene.Draw(sim, rtW * px * 0.5f + 40f, rtH * px * 0.5f + 40f, t * 1000f);
                 cam.Render();
 
+                // RT(저해상도)를 읽어 정수배(nearest)로 확대해 PNG 로 저장 — 화면에 보이는 모습과 같다
                 var prev = RenderTexture.active;
                 RenderTexture.active = rt;
-                var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-                tex.Apply();
+                var small = new Texture2D(rtW, rtH, TextureFormat.RGB24, false) { filterMode = FilterMode.Point };
+                small.ReadPixels(new Rect(0, 0, rtW, rtH), 0, 0);
+                small.Apply();
                 RenderTexture.active = prev;
-                System.IO.File.WriteAllBytes(pngPath, tex.EncodeToPNG());
-                UnityEngine.Object.DestroyImmediate(tex);
+
+                var src = small.GetPixels32();
+                int outW = rtW * k, outH = rtH * k;
+                var big = new Texture2D(outW, outH, TextureFormat.RGB24, false);
+                var dst = new Color32[outW * outH];
+                for (int y = 0; y < outH; y++)
+                    for (int x = 0; x < outW; x++) dst[y * outW + x] = src[(y / k) * rtW + (x / k)];
+                big.SetPixels32(dst); big.Apply();
+                System.IO.File.WriteAllBytes(pngPath, big.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(small);
+                UnityEngine.Object.DestroyImmediate(big);
+                log += string.Format(" | pixel k={0} rt={1}x{2}", k, rtW, rtH);
             }
             finally
             {

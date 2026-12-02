@@ -301,6 +301,7 @@ namespace Ilsum
                 float k = Mathf.Min(1f, dt * 16f);
                 P.vx += (mx * 168f * slow - P.vx) * k; P.vy += (my * 168f * slow - P.vy) * k;
                 P.x += P.vx * dt; P.y += P.vy * dt;
+                P.walk += Hyp(P.vx, P.vy) * dt;
                 if (mag > 0.2f && P.swing == null) P.face = Mathf.Atan2(my, mx);
             }
             P.x += P.kx * dt; P.y += P.ky * dt;

@@ -4,9 +4,19 @@ using UnityEngine.Rendering;
 
 namespace Ilsum
 {
+    /// <summary>그리는 순서(아래 → 위). 각 레이어는 메시 하나 = 드로우콜 하나.</summary>
+    public enum Layer
+    {
+        Ground = 0,     // 스프라이트: 바닥/벽/장식
+        Shapes = 1,     // 도형(알파): 그림자, 텔레그래프
+        Sprites = 2,    // 스프라이트: 아이템, 적, 플레이어
+        Overlay = 3,    // 도형(알파): HP 바, 경고 표시, 무기
+        Additive = 4,   // 도형(가산): 이펙트, 파티클, 빛
+    }
+
     /// <summary>
     /// 캔버스 2D 드로잉을 대체하는 즉시모드 메시 배처.
-    /// 알파 블렌드 / 가산 블렌드 두 개의 메시만 사용해 드로우콜을 2회로 유지한다(WebGL 대응).
+    /// 레이어 5개(스프라이트 2 + 알파 도형 2 + 가산 1)만 사용해 드로우콜을 5회로 유지한다(WebGL 대응).
     /// 입력 좌표는 원본 시뮬레이션 좌표(y 아래 방향)이며, 정점 출력 시 y 를 뒤집는다.
     /// </summary>
     public sealed class Gfx
@@ -14,52 +24,63 @@ namespace Ilsum
         sealed class Batch
         {
             public Mesh mesh;
-            public readonly List<Vector3> v = new List<Vector3>(8192);
-            public readonly List<Color32> c = new List<Color32>(8192);
-            public readonly List<int> t = new List<int>(16384);
+            public readonly List<Vector3> v = new List<Vector3>(4096);
+            public readonly List<Color32> c = new List<Color32>(4096);
+            public readonly List<Vector2> uv = new List<Vector2>(4096);
+            public readonly List<int> t = new List<int>(8192);
         }
 
-        readonly Batch _alpha = new Batch();
-        readonly Batch _add = new Batch();
+        const int LayerCount = 5;
+        readonly Batch[] _b = new Batch[LayerCount];
         Batch _cur;
 
         // 현재 변환(translate + rotate)
         float _tx, _ty, _cs = 1f, _sn;
 
-        public Gfx(Material alphaMat, Material addMat, Transform parent)
+        /// <summary>월드 1픽셀(= 스프라이트 1텍셀)의 월드 크기.</summary>
+        public const float Px = K.WorldPerPx;
+
+        public Gfx(Material alphaMat, Material addMat, Material spriteMat, Transform parent)
         {
-            Create(_alpha, "Gfx.Alpha", alphaMat, 0, parent);
-            Create(_add, "Gfx.Additive", addMat, 1, parent);
-            _cur = _alpha;
+            Create(Layer.Ground, "Gfx.Ground", spriteMat, parent);
+            Create(Layer.Shapes, "Gfx.Shapes", alphaMat, parent);
+            Create(Layer.Sprites, "Gfx.Sprites", spriteMat, parent);
+            Create(Layer.Overlay, "Gfx.Overlay", alphaMat, parent);
+            Create(Layer.Additive, "Gfx.Additive", addMat, parent);
+            _cur = _b[(int)Layer.Shapes];
         }
 
-        static void Create(Batch b, string name, Material mat, int order, Transform parent)
+        void Create(Layer layer, string name, Material mat, Transform parent)
         {
+            var b = new Batch();
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var mf = go.AddComponent<MeshFilter>();
             var mr = go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
-            mr.sortingOrder = order;
+            mr.sortingOrder = (int)layer;
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = false;
             b.mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
             b.mesh.MarkDynamic();
             mf.sharedMesh = b.mesh;
+            _b[(int)layer] = b;
         }
 
         public void Begin()
         {
-            _alpha.v.Clear(); _alpha.c.Clear(); _alpha.t.Clear();
-            _add.v.Clear(); _add.c.Clear(); _add.t.Clear();
-            _cur = _alpha;
+            for (int i = 0; i < LayerCount; i++)
+            {
+                var b = _b[i];
+                b.v.Clear(); b.c.Clear(); b.uv.Clear(); b.t.Clear();
+            }
+            _cur = _b[(int)Layer.Shapes];
             ResetXf();
         }
 
         public void End()
         {
-            Upload(_alpha);
-            Upload(_add);
+            for (int i = 0; i < LayerCount; i++) Upload(_b[i]);
         }
 
         static void Upload(Batch b)
@@ -69,12 +90,14 @@ namespace Ilsum
             if (b.v.Count == 0) return;
             m.SetVertices(b.v);
             m.SetColors(b.c);
+            m.SetUVs(0, b.uv);
             m.SetTriangles(b.t, 0, false);
             m.bounds = new Bounds(Vector3.zero, new Vector3(4000f, 4000f, 10f));
         }
 
-        public void Alpha() { _cur = _alpha; }
-        public void Additive() { _cur = _add; }
+        public void Use(Layer l) { _cur = _b[(int)l]; }
+        public void Alpha() { Use(Layer.Shapes); }
+        public void Additive() { Use(Layer.Additive); }
 
         public void Xf(float x, float y, float rot)
         {
@@ -94,16 +117,40 @@ namespace Ilsum
             return new Color32(r, g, b, (byte)Mathf.Clamp(Mathf.RoundToInt(a * 255f), 0, 255));
         }
 
-        int V(float x, float y, Color32 col)
+        int V(float x, float y, Color32 col) { return V(x, y, col, 0f, 0f); }
+
+        int V(float x, float y, Color32 col, float u, float v)
         {
             float wx = _tx + x * _cs - y * _sn;
             float wy = _ty + x * _sn + y * _cs;
             _cur.v.Add(new Vector3(wx, -wy, 0f));
             _cur.c.Add(col);
+            _cur.uv.Add(new Vector2(u, v));
             return _cur.v.Count - 1;
         }
 
         void Tri(int a, int b, int c) { _cur.t.Add(a); _cur.t.Add(b); _cur.t.Add(c); }
+
+        // ───────── 스프라이트 ─────────
+        /// <summary>
+        /// 스프라이트를 (cx,cy) 중심에 그린다. 회전이 없을 때는 텍셀 격자에 스냅해 픽셀이 뭉개지지 않게 한다.
+        /// </summary>
+        public void Sprite(SpriteRef s, float cx, float cy, Color32 tint, bool flipX = false)
+        {
+            if (!s.valid) return;
+            float w = s.w * Px, h = s.h * Px;
+            float x0 = cx - w * 0.5f, y0 = cy - h * 0.5f;
+            if (_sn == 0f && _cs == 1f)
+            {
+                x0 = Mathf.Round(x0 / Px) * Px;
+                y0 = Mathf.Round(y0 / Px) * Px;
+            }
+            float x1 = x0 + w, y1 = y0 + h;
+            float u0 = s.uv.xMin, u1 = s.uv.xMax, v0 = s.uv.yMin, v1 = s.uv.yMax;
+            if (flipX) { float t = u0; u0 = u1; u1 = t; }
+            int a = V(x0, y0, tint, u0, v1), b = V(x1, y0, tint, u1, v1), c = V(x1, y1, tint, u1, v0), d = V(x0, y1, tint, u0, v0);
+            Tri(a, b, c); Tri(a, c, d);
+        }
 
         // ───────── 도형 ─────────
         public void Tri(float x0, float y0, float x1, float y1, float x2, float y2, Color32 col)

@@ -78,6 +78,7 @@ namespace Ilsum
             _root = (RectTransform)go.transform;
             Object.DontDestroyOnLoad(go);
 
+            BuildWorld();
             BuildVignettes();
             BuildHud();
             BuildTitle();
@@ -86,6 +87,32 @@ namespace Ilsum
         }
 
         // ───────── 구성 ─────────
+        RawImage _worldImg;
+
+        /// <summary>월드 데미지/상태 텍스트가 붙는 루트(화면 중심 기준 CSS px 좌표).</summary>
+        public RectTransform WorldTextRoot { get; private set; }
+
+        void BuildWorld()
+        {
+            // 맨 아래: 저해상도 월드 RenderTexture 를 정수배로 확대해 보여주는 이미지
+            var rt = UiKit.Rect("World", _root);
+            _worldImg = rt.gameObject.AddComponent<RawImage>();
+            _worldImg.raycastTarget = false;
+            UiKit.Anchor(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(100, 100));
+
+            // 그 위: 월드 텍스트 (HUD 해상도로 또렷하게 그림)
+            var tr = UiKit.Rect("WorldTexts", _root);
+            UiKit.Anchor(tr, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            WorldTextRoot = tr;
+        }
+
+        /// <summary>월드 RT 와 표시 크기(CSS px)를 지정한다. RT 가 다시 만들어질 때마다 호출.</summary>
+        public void SetWorld(RenderTexture rt, float cssW, float cssH)
+        {
+            _worldImg.texture = rt;
+            _worldImg.rectTransform.sizeDelta = new Vector2(cssW, cssH);
+        }
+
         void BuildVignettes()
         {
             _slowVig = UiKit.Img("SlowVig", _root, UiKit.Vignette, new Color(60f / 255f, 110f / 255f, 200f / 255f, 0f));

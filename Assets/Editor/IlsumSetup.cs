@@ -18,6 +18,7 @@ namespace Ilsum.EditorTools
         const string FallbackAsset = "Assets/Fonts/NotoSansKR Subset SDF.asset";
         const string MatAlpha = "Assets/Materials/IlsumAlpha.mat";
         const string MatAdd = "Assets/Materials/IlsumAdditive.mat";
+        const string MatSprite = "Assets/Materials/IlsumSprite.mat";
         const string ScenePath = "Assets/Scenes/Game.unity";
 
         [MenuItem("Ilsum/Setup All")]
@@ -100,6 +101,14 @@ namespace Ilsum.EditorTools
             if (shader == null) { Debug.LogError("셰이더 Ilsum/VertexColor 를 찾을 수 없음"); return; }
             Make(MatAlpha, shader, 5f, 10f, 3000);   // SrcAlpha, OneMinusSrcAlpha
             Make(MatAdd, shader, 5f, 1f, 3001);      // SrcAlpha, One (가산)
+
+            // 픽셀아트 아틀라스용 스프라이트 머티리얼 (텍스처는 런타임에 PixelArt 가 생성해 연결)
+            var sprite = Shader.Find("Ilsum/Sprite");
+            if (sprite == null) { Debug.LogError("셰이더 Ilsum/Sprite 를 찾을 수 없음"); return; }
+            var m = AssetDatabase.LoadAssetAtPath<Material>(MatSprite);
+            if (m == null) { m = new Material(sprite); AssetDatabase.CreateAsset(m, MatSprite); }
+            m.shader = sprite; m.renderQueue = 3000;
+            EditorUtility.SetDirty(m);
             AssetDatabase.SaveAssets();
         }
 
@@ -133,6 +142,7 @@ namespace Ilsum.EditorTools
             var so = new SerializedObject(boot);
             so.FindProperty("alphaMaterial").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>(MatAlpha);
             so.FindProperty("additiveMaterial").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>(MatAdd);
+            so.FindProperty("spriteMaterial").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>(MatSprite);
             so.FindProperty("font").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAsset);
             so.FindProperty("gameCamera").objectReferenceValue = cam;
             so.ApplyModifiedPropertiesWithoutUndo();

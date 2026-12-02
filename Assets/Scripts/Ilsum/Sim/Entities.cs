@@ -7,6 +7,8 @@ namespace Ilsum
     public class Body
     {
         public float x, y;
+        /// <summary>걷기 애니메이션용 누적 이동 거리 (렌더러가 프레임 선택에 사용)</summary>
+        public float walk;
     }
 
     public sealed class Swing

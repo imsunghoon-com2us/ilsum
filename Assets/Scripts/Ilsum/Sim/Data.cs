@@ -32,6 +32,13 @@ namespace Ilsum
         public const float TAU = Mathf.PI * 2f;
         public const float Bound = 620f;
 
+        /// <summary>
+        /// 픽셀 렌더링에서 월드 1픽셀(= 스프라이트 1텍셀)의 월드 크기.
+        /// 아레나 안쪽(±Bound = 1240)이 정확히 34칸(16px 타일)이 되도록 맞춘다.
+        /// </summary>
+        public const int TilesAcross = 34;
+        public const float WorldPerPx = (Bound * 2f) / (TilesAcross * 16f);
+
         public static Color32 Hex(uint rgb, byte a = 255)
         {
             return new Color32((byte)((rgb >> 16) & 255), (byte)((rgb >> 8) & 255), (byte)(rgb & 255), a);

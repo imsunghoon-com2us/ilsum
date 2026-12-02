@@ -99,7 +99,7 @@ namespace Ilsum
             {
                 e.face = toP; e.cd -= dt;
                 float stopD = e.type == EType.Dasher ? 170f : e.r + P.r + 14f;
-                if (d > stopD) { e.x += dx / d * e.spd * dt; e.y += dy / d * e.spd * dt; }
+                if (d > stopD) { e.x += dx / d * e.spd * dt; e.y += dy / d * e.spd * dt; e.walk += e.spd * dt; }
                 else if (e.type == EType.Dasher)
                 {
                     // 대시러는 플레이어 주위를 맴돈다
