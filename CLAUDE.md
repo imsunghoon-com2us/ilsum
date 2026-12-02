@@ -88,3 +88,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 코드 주석, 커밋 메시지, 문서는 한국어로 작성하고 변수명/함수명은 영어를 사용 (전역 CLAUDE.md 규칙)
 - `.meta` 파일은 에셋 GUID를 담고 있으므로 에셋 이동/삭제 시 반드시 짝을 맞춰 처리
 - `Library/`, `Temp/`, `Logs/`, `UserSettings/`는 Unity가 생성하는 폴더이므로 수정 금지 (버전 관리 시 제외 대상)
+
+## 스프라이트 제작 워크플로 (픽셀아트)
+
+- 캐릭터/적 스프라이트는 **16x24 도트, 32x32 셀 중앙(FootRow=28), 프레임별 직접 도트**(`Assets/Scripts/Ilsum/Render/Art/`의 ASCII 배열)로 정의한다. 미러/자동 생성 금지
+- 흐름: 내가 초안 → `Docs/Art/<이름>/`에 PNG 내보내기 → 사용자가 `Docs/Art/<이름>_fix/…_revised_sprites/frames/*.png`로 손질 → **`python3 Tools/png2ascii.py <frames 폴더> <접두어> [out.txt]`** 로 C# 배열 변환 후 그대로 적용(팔레트에 없는 색이면 오류). 적용 후 `IlsumDebugTools.ExportAtlas`로 아틀라스를 뽑아 원본 PNG와 픽셀 일치를 검증한다
+- 스타일 기준은 사용자 수정 전사: 정면 눈 2개/측면 눈 1개, 굵은 검정 외곽선, 15~18색, 큰 주먹, 22행. 자세한 내용은 `Docs/ROADMAP.md`
