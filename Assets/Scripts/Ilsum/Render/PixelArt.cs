@@ -19,7 +19,7 @@ namespace Ilsum
     /// </summary>
     public static class PixelArt
     {
-        public const int AtlasSize = 256;
+        public const int AtlasSize = 512;
 
         // 공용 팔레트 (80년대 아케이드 느낌의 포화된 색)
         public static readonly Dictionary<char, Color32> Pal = new Dictionary<char, Color32>
@@ -64,6 +64,8 @@ namespace Ilsum
             _cx = 0; _cy = 0; _rowH = 0;
 
             ArtTiles.Register();
+            ArtHeroes.Register();
+            ArtEnemies.Register();
             ArtSprites.Register();
 
             // 버퍼는 위→아래 순서로 채웠으므로 텍스처(아래→위)에 맞게 뒤집는다.
@@ -76,7 +78,11 @@ namespace Ilsum
                 filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "IlsumPixelAtlas"
             };
             _atlas.SetPixels32(flipped);
-            _atlas.Apply(false, true);
+#if UNITY_EDITOR
+            _atlas.Apply(false, false);      // 에디터에서는 PNG 내보내기(아트 확인)를 위해 읽기 가능 상태 유지
+#else
+            _atlas.Apply(false, true);       // 빌드에서는 CPU 복사본을 버려 메모리 절약
+#endif
             _buf = null;
         }
 
@@ -87,25 +93,32 @@ namespace Ilsum
         /// remap 으로 문자 → 색을 덮어쓸 수 있다(직업별 팔레트 스왑).
         /// </summary>
         public static void Grid(string name, string[] rows, int cell, bool outline = true, bool flash = true,
-                                Dictionary<char, Color32> remap = null)
+                                Dictionary<char, Color32> remap = null, int scale = 1)
         {
             int h = rows.Length, w = 0;
             for (int i = 0; i < rows.Length; i++) w = Mathf.Max(w, rows[i].Length);
-            if (w > cell || h > cell) Debug.LogWarning("[Ilsum] 스프라이트가 칸보다 큼: " + name + " " + w + "x" + h + " > " + cell);
+            int sw = w * scale, sh = h * scale;
+            if (sw > cell || sh > cell) Debug.LogWarning("[Ilsum] 스프라이트가 칸보다 큼: " + name + " " + sw + "x" + sh + " > " + cell);
 
             var px = new Color32[cell * cell];
-            int ox = (cell - w) / 2, oy = (cell - h) / 2;
-            for (int y = 0; y < h && y + oy < cell; y++)
+            int ox = (cell - sw) / 2, oy = (cell - sh) / 2;
+            for (int y = 0; y < h; y++)
             {
                 string row = rows[y];
-                for (int x = 0; x < w && x + ox < cell; x++)
+                for (int x = 0; x < w; x++)
                 {
                     char ch = x < row.Length ? row[x] : '.';
                     if (ch == '.' || ch == ' ') continue;
                     Color32 c;
                     if (remap != null && remap.TryGetValue(ch, out c)) { }
                     else if (!Pal.TryGetValue(ch, out c)) { Debug.LogWarning("[Ilsum] 알 수 없는 팔레트 문자 '" + ch + "' in " + name); continue; }
-                    px[(y + oy) * cell + x + ox] = c;
+                    // scale 배로 키워 찍는다 (그리드 한 칸 = scale x scale 픽셀)
+                    for (int dy = 0; dy < scale; dy++)
+                        for (int dx = 0; dx < scale; dx++)
+                        {
+                            int px0 = x * scale + dx + ox, py0 = y * scale + dy + oy;
+                            if (px0 >= 0 && py0 >= 0 && px0 < cell && py0 < cell) px[py0 * cell + px0] = c;
+                        }
                 }
             }
             if (outline) AddOutline(px, cell);
@@ -115,6 +128,13 @@ namespace Ilsum
 
         /// <summary>이미 만든 픽셀 배열(타일 등)을 등록한다.</summary>
         public static void Pixels(string name, Color32[] px, int w, int h) { Pack(name, px, w, h); }
+
+        /// <summary>픽셀 배열과 흰색 피격 실루엣("이름#f")을 함께 등록한다 (프로시저럴 스프라이트용).</summary>
+        public static void PixelsWithFlash(string name, Color32[] px, int w, int h)
+        {
+            Pack(name, px, w, h);
+            Pack(name + "#f", Silhouette(px), w, h);
+        }
 
         // ───────── 내부 ─────────
         static void AddOutline(Color32[] px, int n)

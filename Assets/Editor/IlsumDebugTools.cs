@@ -49,13 +49,20 @@ namespace Ilsum.EditorTools
             ScreenCapture.CaptureScreenshot(path);
         }
 
+        /// <summary>스프라이트 아틀라스를 PNG 로 내보낸다 (아트 확인/수정용).</summary>
+        public static void ExportAtlas(string pngPath)
+        {
+            var atlas = PixelArt.Atlas;
+            System.IO.File.WriteAllBytes(pngPath, atlas.EncodeToPNG());
+        }
+
         /// <summary>
         /// 플레이 모드 없이 시뮬레이션을 결정적으로 진행시키고 월드 렌더링을 PNG 로 저장한다.
         /// (에디터가 백그라운드일 때는 플레이어 루프가 돌지 않으므로 이 방식으로 검증한다)
         /// 간단한 봇이 가장 가까운 적에게 접근해 공격/회피한다. HUD(UGUI)는 포함되지 않는다.
         /// </summary>
         /// <returns>요약 문자열 (웨이브, 처치 수, 체력 등)</returns>
-        public static string SimulateAndCapture(string pngPath, float seconds, int width, int height, int seed)
+        public static string SimulateAndCapture(string pngPath, float seconds, int width, int height, int seed, int dpr = 2)
         {
             UnityEngine.Random.InitState(seed);
             var alpha = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/IlsumAlpha.mat");
@@ -63,9 +70,10 @@ namespace Ilsum.EditorTools
             var spriteMat = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/IlsumSprite.mat")) { mainTexture = PixelArt.Atlas };
 
             // 실제 게임(PixelView)과 같은 규칙: 월드 1픽셀 = K.WorldPerPx, 화면 정수배 k
+            // width/height 는 CSS px, dpr 은 디바이스 픽셀 비율 (기본 2 = 일반적인 폰). 출력 PNG 는 물리 픽셀 크기.
             float S = Mathf.Clamp(Mathf.Min(width, height) / 440f, 0.7f, 1.7f);
-            int k = Mathf.Max(1, Mathf.RoundToInt(S * K.WorldPerPx));
-            int rtW = Mathf.CeilToInt((float)width / k), rtH = Mathf.CeilToInt((float)height / k);
+            int k = Mathf.Max(1, Mathf.RoundToInt(S * dpr * K.WorldPerPx));
+            int rtW = Mathf.CeilToInt((float)width * dpr / k), rtH = Mathf.CeilToInt((float)height * dpr / k);
             rtW += rtW & 1; rtH += rtH & 1;
 
             var root = new GameObject("__SimHarness") { hideFlags = HideFlags.HideAndDontSave };

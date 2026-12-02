@@ -36,8 +36,9 @@ namespace Ilsum
         /// 픽셀 렌더링에서 월드 1픽셀(= 스프라이트 1텍셀)의 월드 크기.
         /// 아레나 안쪽(±Bound = 1240)이 정확히 34칸(16px 타일)이 되도록 맞춘다.
         /// </summary>
-        public const int TilesAcross = 24;
-        public const float WorldPerPx = (Bound * 2f) / (TilesAcross * 16f);
+        public const int TilePx = 24;            // 타일 한 칸의 픽셀 크기
+        public const int TilesAcross = 30;       // 아레나 한 변의 타일 수 (30 x 24px = 720px)
+        public const float WorldPerPx = (Bound * 2f) / (TilesAcross * TilePx);   // ≈ 1.722
 
         public static Color32 Hex(uint rgb, byte a = 255)
         {
