@@ -45,22 +45,21 @@ namespace Ilsum
         // 3/4 정면 머리 (11행)
         static readonly string[] DownHead =
         {
-            "...k..kk..k.....",
-            "..kHk.kHkkHk....",
-            ".kHhHkHhHHHHk...",
-            ".kHhhHHHhhHHHHk.",
-            ".kHHHHHHHHHHHHk.",
-            ".kRRrRRRRRRRggk.",
-            ".kHHsSSSSSSSsk..",
-            ".kHHsssssEsEsk..",
-            ".kHHsssssesessk.",
-            ".kHdsssssssSSk..",
+            "...k.kk.kk......",
+            "..kHkHhHHHHk....",
+            "..kHhhHHHHHHk...",
+            "..kHHHHHHHHHHk..",
+            "..kRRrRRRRRRgk..",
+            "..kHSSSSSSSSsk..",
+            "..kHsssssEsEsk..",
+            "..kHsssssesessk.",
             "..kdkSSSSSSSk...",
         };
         static readonly string[] DownTorso =
         {
             "..kmmmkRRRRkk...",
             ".kmmMMkRrRRRRk..",
+            ".kRRDDkRRRRRDDk.",
             ".kRRDDkRRRRRDDk.",
             ".kRDDkRRRRRRDDk.",
             ".kssSkRRRRRRDDk.",
@@ -70,6 +69,7 @@ namespace Ilsum
         static readonly string[] LegsStand =
         {
             "...kDDRRRRDDk...",
+            "...kRDDkkRRDk...",
             "...kRDDkkRRDk...",
             "...kbbbk.kbbbk..",
             "...kbBBk.kbBBk..",
@@ -81,6 +81,7 @@ namespace Ilsum
         {
             "...kDDRRRRDDk...",
             "..kRDDkk.kRDDk..",
+            "..kRDDkk.kRDDk..",
             "..kbbbk...kbbk..",
             ".kbBBbk...kBBk..",
             ".kBBBBk...kkk...",
@@ -91,6 +92,7 @@ namespace Ilsum
         {
             "...kDDRRRRDDk...",
             "..kRDk.kkkRDDk..",
+            "..kRDk.kkkRDDk..",
             "..kbbk....kbbbk.",
             "..kBBk....kbBBbk",
             "..kkk.....kBBBBk",
@@ -100,22 +102,21 @@ namespace Ilsum
         // 후면 머리/상체
         static readonly string[] UpHead =
         {
-            "...k..k.kk.k....",
-            "..kHk.kHkHHk....",
-            ".kHhHkHhHHHHHk..",
-            ".kHhHHHhhHHHHHk.",
-            ".kHHHHHHHHHHHHk.",
-            ".kRRRRRRRRRRRRk.",
-            ".kRDHHHHHHHHHHk.",
-            ".kHHHhHHHHHHHHk.",
-            ".kHHHHHHhHHHHHk.",
-            ".kHHHHHHHHHHdk..",
-            "..kdkSSSSSSkd...",
+            "...k.kk.k.......",
+            "..kHkHhHHHHk....",
+            "..kHhHHHhHHHk...",
+            "..kHHHHHHHHHHk..",
+            "..kRRRRRRRRRRk..",
+            "..kRDHHHHHHHHk..",
+            "..kHHHhHHHHHHk..",
+            "..kHHHHHHHdHk...",
+            "..kdkSSSSSkd....",
         };
         static readonly string[] UpTorso =
         {
             "..kmmmkRRRRkmmk.",
             ".kmmMMkRrRRkMMmk",
+            ".kRRDDkRRRRkDRRk",
             ".kRRDDkRRRRkDRRk",
             ".kRDDkkRRRRkkDRk",
             ".kssSkRRRRRRkssk",
@@ -126,22 +127,21 @@ namespace Ilsum
         // 측면 (오른쪽을 봄): 눈 1개가 앞 가장자리에서 2칸 안쪽, 코 1점
         static readonly string[] SideHead =
         {
-            "...k..kk.k......",
-            "..kHkkHHkHkk....",
-            ".kHhHHhhHHHHk...",
-            ".kHhHHHHHHHHHk..",
-            ".kHHHHHHHHHHHHk.",
-            ".kRRRRRRRRRRRgk.",
-            ".kHHHSSSSSSSssk.",
-            ".kHHHssssssEssk.",
-            ".kHHHssssssesssk",
-            ".kHHdsssssssSSk.",
-            "..kHkSSSSSSSk...",
+            "...k.kk.k.......",
+            "..kHkHHkHkk.....",
+            "..kHhHhHHHHk....",
+            "..kHHHHHHHHHHk..",
+            "..kRRRRRRRRRgk..",
+            "..kHHSSSSSSssk..",
+            "..kHHsssssEssk..",
+            "..kHHsssssesssk.",
+            "..kHkSSSSSSk....",
         };
         static readonly string[] SideTorso =
         {
             "....kmmmkRRk....",
             "...kmMMmkRRRk...",
+            "...kRDDkRRRRRk..",
             "...kRDDkRRRRRk..",
             "...kssSkRRRkssk.",
             "...kkkkkRRRkssk.",
@@ -152,6 +152,7 @@ namespace Ilsum
         {
             "....kDRRRRDk....",
             "....kRDDRDDk....",
+            "....kRDDRDDk....",
             "....kbbbbbbk....",
             "....kbBBBBbk....",
             "....kBBBBBBBk...",
@@ -161,6 +162,7 @@ namespace Ilsum
         {
             "....kDRRRRDk....",
             "...kRDkkRDDk....",
+            "...kRDkkRDDk....",
             "..kbbk.kbbbk....",
             ".kbBBk..kBBbk...",
             ".kBBBk...kBBBBk.",
@@ -169,6 +171,7 @@ namespace Ilsum
         static readonly string[] SideLegs2 =
         {
             "....kDRRRRDk....",
+            "....kRDkkRDDk...",
             "....kRDkkRDDk...",
             "...kbbbk.kbbk...",
             "..kbBBbk.kBBk...",
