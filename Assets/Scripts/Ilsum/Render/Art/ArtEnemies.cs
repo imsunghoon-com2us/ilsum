@@ -1,73 +1,118 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ilsum
 {
     /// <summary>
-    /// 적 스프라이트. 고블린은 SpritePainter(48x48)로 제작. 유령/악마/사신은 M2b 에서 같은 방식으로 교체 예정이며
-    /// 그때까지는 기존 16px ASCII 를 3배로 키운 임시 아트를 쓴다(ArtSprites).
+    /// 적 스프라이트 손도트(32x32). 고블린(정면 3프레임)부터 제작했고, 유령/악마/사신은 M2b 에서 교체될 임시 아트를 쓴다(ArtSprites).
+    /// 걷기: 0=서기, 1=왼발, 2=오른발(1의 좌우 반전, 곤봉 위치도 함께 반전되므로 곤봉은 몸통과 따로 덮어쓴다).
     /// </summary>
     public static class ArtEnemies
     {
-        public const int Cell = 48;
+        public const int Cell = 32;
+        public const int GoblinFootRow = 29;
 
-        static readonly Ramp Green = new Ramp(0x1c5a2c, 0x38a050, 0x62cc78, 0xa8f0b8);
-        static readonly Ramp Leather = new Ramp(0x3a2214, 0x6a4024, 0x946034, 0xb88050);
-        static readonly Ramp Boot = new Ramp(0x24140c, 0x4a2c18, 0x6a4228, 0x8a5a38);
-        static readonly Ramp Cloth = new Ramp(0x40080c, 0x7c1820, 0xa02830, 0xc84448);
-        static readonly Ramp Metal = new Ramp(0x4a5066, 0x8c94ac, 0xc4cadc, 0xf4f6ff);
+        public static readonly Dictionary<char, Color32> GoblinPal = new Dictionary<char, Color32>
+        {
+            { 'k', K.Hex(0x1a0f26) },
+            { 'g', K.Hex(0x48b858) }, { 'G', K.Hex(0x2c7a3c) }, { 'l', K.Hex(0x8ae092) },   // 초록 피부(기본/그림자/밝음)
+            { 'y', K.Hex(0xffe060) }, { 'd', K.Hex(0x2a1018) }, { 'w', K.Hex(0xffffff) },   // 눈/동자·입/송곳니
+            { 'b', K.Hex(0x8a5a38) }, { 'B', K.Hex(0x5a3420) },                              // 가죽/곤봉
+            { 'R', K.Hex(0xc02838) }, { 'D', K.Hex(0x7a1428) },                              // 허리천
+            { 'm', K.Hex(0xd8dce8) },                                                        // 쇠못
+        };
 
-        static readonly Color32 Yellow = K.Hex(0xffe060), Dark = K.Hex(0x1a0c10), White = K.Hex(0xffffff);
+        // 고블린 상체 (반폭 16열 × 24행): 큰 귀, 노란 눈, 송곳니, 가죽 조끼
+        static readonly string[] Top =
+        {
+            "................",
+            "................",
+            ".........kkkkkkk",
+            "........kggggggg",
+            ".......kgglggggg",
+            "..kk...kgggggggg",
+            ".kllk..kgggggggg",
+            ".kgggkkggggggggg",
+            "..kgGgkgyyyyygGg",
+            "...kGgkgydyyydgg",
+            "....kkkggggggggg",
+            ".......kgggkgggg",
+            "........kgggGggg",
+            "........kddddddd",
+            "........kdwddwdd",
+            ".........kkkkkkk",
+            "....kkkkkkkkkkkk",
+            "...kgGkbbbbbbbbb",
+            "...kggkbbBbbbbbb",
+            "...kggkbbbbbBbbb",
+            "...kgGkbbbbbbbbb",
+            "...kggkBBBBBBBBB",
+            "...kkkkDRRRRRRRR",
+            "......kDDDDDDDDD",
+        };
+
+        static readonly string[] LegsStandHalf =
+        {
+            "........kggggGk.",
+            "........kggGggk.",
+            "........kGGGGGk.",
+            ".......kBBBBBBBk",
+            ".......kkkkkkkkk",
+            "................",
+        };
+
+        static readonly string[] LegsStepL =
+        {
+            "........kggggGk..kggggGk........",
+            "........kggGggk..kggGggk........",
+            ".......kBBBBBBBk.kGGGGGk........",
+            ".......kkkkkkkkk.kBBBBBBBk......",
+            "................" + "kkkkkkkkkk" + "......",
+            "................................",
+        };
 
         public static void Register()
         {
-            for (int f = 0; f < 2; f++) PixelArt.PixelsWithFlash("grunt" + f, PaintGoblin(f), Cell, Cell);
+            RegisterGoblin();
         }
 
-        // 고블린: 큰 귀, 노란 눈, 송곳니, 가죽 조끼, 곤봉
-        static Color32[] PaintGoblin(int frame)
+        static void RegisterGoblin()
         {
-            var p = new SpritePainter(Cell, Cell);
-            int b = frame == 0 ? 0 : 1;
-            int ly = frame == 0 ? 1 : -1, ry = frame == 0 ? -1 : 1;
+            const string n = "grunt";
+            var top = Sprites32.Mirror(Top, n + "_top");
+            var stand = Sprites32.Mirror(LegsStandHalf, n + "_legs");
+            var stepL = LegsStepL;
+            var stepR = Sprites32.Flip(LegsStepL, n + "_legsR");
 
-            // 곤봉 (오른손에 치켜듦) — 몸 뒤에 먼저
-            p.Line(40, 33 + b, 43, 13 + b, 3.6f, Leather.b);
-            p.Line(39.5f, 33 + b, 42.5f, 13 + b, 1.2f, Leather.l);
-            p.Ellipse(43.5f, 11 + b, 4.8f, 7, Leather);
-            p.Put(42, 9 + b, Metal.l); p.Put(45, 12 + b, Metal.l); p.Put(43, 15 + b, Metal.l);   // 쇠못
+            string[] f0 = Sprites32.Stack(top, stand, Blank(2));
+            string[] f1 = Sprites32.Stack(top, stepL, Blank(2));
+            string[] f2 = Sprites32.Stack(top, stepR, Blank(2));
+            // 곤봉 (오른손에 치켜듦) — 모든 프레임에 같은 위치로 덮어쓴다
+            f0 = Club(f0); f1 = Club(f1); f2 = Club(f2);
+            PixelArt.Grid(n + "0", f0, Cell, false, true, GoblinPal);
+            PixelArt.Grid(n + "1", f1, Cell, false, true, GoblinPal);
+            PixelArt.Grid(n + "2", f2, Cell, false, true, GoblinPal);
+        }
 
-            // 다리 + 발
-            p.RoundRect(17, 37 + b, 5, 7 + ly - b, 2, Green);
-            p.RoundRect(26, 37 + b, 5, 7 + ry - b, 2, Green);
-            p.RoundRect(14.5f, 42 + ly, 9, 4, 2, Boot);
-            p.RoundRect(24.5f, 42 + ry, 9, 4, 2, Boot);
+        static string[] Club(string[] rows)
+        {
+            rows = Sprites32.Over(rows, 7, 25, "kBBBk");
+            rows = Sprites32.Over(rows, 8, 24, "kBbBBk");
+            rows = Sprites32.Over(rows, 9, 24, "kBmBBk");
+            rows = Sprites32.Over(rows, 10, 24, "kBBBBk");
+            rows = Sprites32.Over(rows, 11, 25, "kBBBk");
+            for (int y = 12; y <= 19; y++) rows = Sprites32.Over(rows, y, 26, "kbbk");
+            rows = Sprites32.Over(rows, 20, 25, "kggbk");
+            rows = Sprites32.Over(rows, 21, 25, "kgggk");
+            rows = Sprites32.Over(rows, 22, 25, "kkkkk");
+            return rows;
+        }
 
-            // 팔
-            p.Ellipse(11, 31 + b, 3.6f, 6.5f, Green);
-            p.Ellipse(11, 37.5f + b, 3.2f, 3.2f, Green);
-            p.Ellipse(37, 30 + b, 3.6f, 6f, Green);
-            p.Ellipse(39, 33.5f + b, 3.2f, 3.2f, Green);
-
-            // 가죽 조끼 + 허리천
-            p.RoundRect(15, 26 + b, 18, 13, 4, Leather);
-            p.Rect(23, 27 + b, 2, 11, Leather.d);
-            p.Poly(new[] { new Vector2(17, 37 + b), new Vector2(31, 37 + b), new Vector2(29.5f, 43.5f + b), new Vector2(18.5f, 43.5f + b) }, Cloth);
-
-            // 머리 + 귀
-            p.Poly(new[] { new Vector2(15.5f, 15 + b), new Vector2(4, 10 + b), new Vector2(7.5f, 19 + b), new Vector2(15.5f, 21 + b) }, Green);
-            p.Poly(new[] { new Vector2(32.5f, 15 + b), new Vector2(44, 10 + b), new Vector2(40.5f, 19 + b), new Vector2(32.5f, 21 + b) }, Green);
-            p.Ellipse(24, 17 + b, 9.4f, 8.6f, Green);
-            // 눈 (노란 눈에 어두운 눈동자) + 눈썹
-            p.Rect(18, 15 + b, 4, 3, Yellow); p.Rect(26, 15 + b, 4, 3, Yellow);
-            p.Rect(20, 15 + b, 2, 3, Dark); p.Rect(26, 15 + b, 2, 3, Dark);
-            p.Line(17, 13.5f + b, 22, 15 + b, 1.4f, Green.d);
-            p.Line(31, 13.5f + b, 26, 15 + b, 1.4f, Green.d);
-            // 코, 입, 송곳니
-            p.Ellipse(24, 19.5f + b, 2.4f, 1.8f, Green, 0.15f);
-            p.Rect(19, 22 + b, 10, 2, Dark);
-            p.Put(20, 22 + b, White); p.Put(20, 23 + b, White); p.Put(27, 22 + b, White); p.Put(27, 23 + b, White);
-            p.Outline();
-            return p.Pixels;
+        static string[] Blank(int rows)
+        {
+            var o = new string[rows];
+            for (int i = 0; i < rows; i++) o[i] = new string('.', Cell);
+            return o;
         }
     }
 }

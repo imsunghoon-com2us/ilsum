@@ -29,18 +29,18 @@ namespace Ilsum
         readonly SpriteRef[] _coin = new SpriteRef[2];
         readonly SpriteRef[] _fire = new SpriteRef[2];
         // 영웅: [뷰 down/up/side][프레임] + 피격 실루엣
-        readonly SpriteRef[,] _hero = new SpriteRef[3, 2];
-        readonly SpriteRef[,] _heroF = new SpriteRef[3, 2];
+        readonly SpriteRef[,] _hero = new SpriteRef[3, 3];
+        readonly SpriteRef[,] _heroF = new SpriteRef[3, 3];
         // 적: [EType][프레임] + 피격 실루엣
-        readonly SpriteRef[,] _enemy = new SpriteRef[4, 2];
-        readonly SpriteRef[,] _enemyF = new SpriteRef[4, 2];
+        readonly SpriteRef[,] _enemy = new SpriteRef[4, 3];
+        readonly SpriteRef[,] _enemyF = new SpriteRef[4, 3];
 
         // 스프라이트 셀 크기 / 발 바닥 행 / 머리 높이(발 기준 px) — EType 순서: Grunt, Dasher(유령), Brute(악마), Boss(사신)
-        static readonly int[] EnemyCell = { 48, 48, 48, 96 };
-        static readonly int[] EnemyFoot = { 45, 42, 45, 87 };
-        static readonly float[] EnemyHeadPx = { 37f, 38f, 40f, 82f };
+        static readonly int[] EnemyCell = { 32, 32, 32, 64 };
+        static readonly int[] EnemyFoot = { 29, 28, 30, 58 };
+        static readonly float[] EnemyHeadPx = { 27f, 26f, 28f, 52f };
         const int HeroCell = ArtHeroes.Cell, HeroFoot = ArtHeroes.FootRow;
-        const float HeroHeadPx = 41f;
+        const float HeroHeadPx = 29f;
 
         public SceneRenderer(Gfx gfx)
         {
@@ -55,18 +55,26 @@ namespace Ilsum
             }
             string[] views = { "down", "up", "side" };
             for (int v = 0; v < 3; v++)
-                for (int f = 0; f < 2; f++)
+                for (int f = 0; f < 3; f++)
                 {
                     _hero[v, f] = PixelArt.Get("hero_w_" + views[v] + f);
                     _heroF[v, f] = PixelArt.Get("hero_w_" + views[v] + f + "#f");
                 }
             string[] en = { "grunt", "ghost", "demon", "death" };
             for (int t = 0; t < 4; t++)
-                for (int f = 0; f < 2; f++)
+                for (int f = 0; f < 3; f++)
                 {
                     _enemy[t, f] = PixelArt.Get(en[t] + f);
                     _enemyF[t, f] = PixelArt.Get(en[t] + f + "#f");
                 }
+        }
+
+        /// <summary>FF 식 4박자 걷기: 서기(0) → 왼발(1) → 서기(0) → 오른발(2). 멈춰 있으면 항상 서기.</summary>
+        static int WalkFrame(float walk, bool moving)
+        {
+            if (!moving) return 0;
+            int p = ((int)(walk / 6f)) & 3;
+            return p == 0 ? 1 : p == 2 ? 2 : 0;
         }
 
         static int Hash(int x, int y)
@@ -244,7 +252,7 @@ namespace Ilsum
         void DrawEnemy(Enemy e, float nowMs)
         {
             int t = (int)e.type;
-            int f = ((int)(e.walk / 7f)) & 1;
+            int f = WalkFrame(e.walk, e.moving);
             bool flipX = Mathf.Cos(e.face) < 0f;
             float baseline = Baseline(e.y, e.r);
             if (e.type == EType.Dasher) baseline -= 6f + Mathf.Sin(nowMs / 260f + e.x) * 3f;   // 유령은 둥둥 뜬다
@@ -309,7 +317,7 @@ namespace Ilsum
             }
 
             bool moving = Mathf.Sqrt(P.vx * P.vx + P.vy * P.vy) > 20f || P.dashT > 0f;
-            int f = moving ? ((int)(P.walk / 7f)) & 1 : 0;
+            int f = WalkFrame(P.walk, moving);
             bool blink = P.inv > 0f && P.dashT <= 0f && ((int)(nowMs / 70f) & 1) == 1;
             bool hurtFlash = P.inv > 0.6f && P.dashT <= 0f;           // 피격/패링 직후 잠깐 하얗게
             float al = blink ? 0.45f : 1f;

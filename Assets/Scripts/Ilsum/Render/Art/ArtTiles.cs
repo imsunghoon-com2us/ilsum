@@ -1,167 +1,127 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ilsum
 {
     /// <summary>
-    /// 던전 타일(바닥/벽)과 장식. 24x24 타일을 절차적으로 그린다(시드 고정 → 항상 같은 모양).
+    /// 던전 타일(16x16 손도트). FF 동굴/던전처럼 푸른 회보라 석재 바닥 + 따뜻한 갈색 벽돌 벽.
     /// 바닥은 움직일 때 눈이 피로하지 않도록 모든 변형이 기본색과 명도 차가 아주 작다(저대비·저주파).
-    /// 디테일은 벽/횃불/캐릭터에 집중한다.
     /// </summary>
     public static class ArtTiles
     {
-        public const int Tile = K.TilePx;     // 24
+        public const int Tile = K.TilePx;     // 16
         public const int FloorVariants = 6;
 
-        // 바닥: 차분한 남색 석재
-        static readonly Color32 FloorBase = K.Hex(0x262740), FloorMortar = K.Hex(0x212236),
-                                FloorLite = K.Hex(0x282944), FloorDark = K.Hex(0x242539), FloorCrack = K.Hex(0x1c1d30);
-        // 벽: 따뜻한 갈색 벽돌 (바닥과 대비)
-        static readonly Color32 WallBase = K.Hex(0x7a5f58), WallAlt = K.Hex(0x6d544e), WallAlt2 = K.Hex(0x85695f),
-                                WallHi = K.Hex(0xa08478), WallShade = K.Hex(0x4a3636), WallMortar = K.Hex(0x2a1f22);
-
-        static int Hash(int x, int y, int v)
+        // 바닥 팔레트: a 기본, b 밝음(왼쪽/위 가장자리), c 그림자(오른쪽/아래), m 줄눈, x 금, g 이끼, w 물, r 물가, s 돌
+        static readonly Dictionary<char, Color32> FloorPal = new Dictionary<char, Color32>
         {
-            unchecked { return ((x * 73856093) ^ (y * 19349663) ^ (v * 83492791)) & 0x7fffffff; }
-        }
+            { 'a', K.Hex(0x2a2c48) }, { 'b', K.Hex(0x2d2f4c) }, { 'c', K.Hex(0x272941) }, { 'm', K.Hex(0x24263d) },
+            { 'x', K.Hex(0x1b1c2f) }, { 'g', K.Hex(0x2d4340) }, { 'w', K.Hex(0x2c3858) }, { 'r', K.Hex(0x364270) }, { 's', K.Hex(0x383a58) },
+        };
+
+        // 벽 팔레트: h 윗면 하이라이트, a 벽돌, d 벽돌 변형, c 그림자, m 줄눈
+        static readonly Dictionary<char, Color32> WallPal = new Dictionary<char, Color32>
+        {
+            { 'h', K.Hex(0xa08478) }, { 'a', K.Hex(0x7a5f58) }, { 'd', K.Hex(0x6d544e) }, { 'c', K.Hex(0x4a3636) }, { 'm', K.Hex(0x2a1f22) },
+        };
+
+        static readonly Dictionary<char, Color32> TorchPal = new Dictionary<char, Color32>
+        {
+            { 'k', K.Hex(0x1a0f26) }, { 'o', K.Hex(0xf08a30) }, { 'y', K.Hex(0xffd23c) }, { 'w', K.Hex(0xfff4b8) },
+            { 'b', K.Hex(0x8a5a38) }, { 'M', K.Hex(0x9098b8) }, { 'N', K.Hex(0x586088) },
+        };
 
         public static void Register()
         {
-            for (int v = 0; v < FloorVariants; v++) PixelArt.Pixels("floor" + v, MakeFloor(v), Tile, Tile);
-            PixelArt.Pixels("wall", MakeWallFace(), Tile, Tile);
-            PixelArt.Pixels("wallcap", MakeWallCap(), Tile, Tile);
+            for (int v = 0; v < FloorVariants; v++) PixelArt.Grid("floor" + v, MakeFloor(v), Tile, false, false, FloorPal);
+            PixelArt.Grid("wall", WallFace(), Tile, false, false, WallPal);
+            PixelArt.Grid("wallcap", WallCap(), Tile, false, false, WallPal);
 
-            // 횃불 3프레임 (8x7 ASCII 를 3배로 → 24x21)
-            PixelArt.Grid("torch0", new[]
-            {
-                "...oo...", "..oyyo..", "..oyyo..", "...oo...", "...bb...", "...bb...", "...GG...",
-            }, 24, outline: true, flash: false, scale: 3);
-            PixelArt.Grid("torch1", new[]
-            {
-                "..o.o...", "..oyyo..", ".oyyyo..", "..oyo...", "...bb...", "...bb...", "...GG...",
-            }, 24, outline: true, flash: false, scale: 3);
-            PixelArt.Grid("torch2", new[]
-            {
-                "...o.o..", "..oyyo..", "..oyyyo.", "...oyo..", "...bb...", "...bb...", "...GG...",
-            }, 24, outline: true, flash: false, scale: 3);
+            // 횃불 3프레임 (8x13): 불꽃 모양만 달라지는 손도트
+            PixelArt.Grid("torch0", Torch(new[] { "...oo...", "..oyyo..", ".oyyyyo.", ".oywwyo.", "..oyyo..", "...oo..." }), 16, true, false, TorchPal);
+            PixelArt.Grid("torch1", Torch(new[] { "..o.o...", "..oyyo..", ".oyyyyo.", ".oywyyo.", "..oyyo..", "...oo..." }), 16, true, false, TorchPal);
+            PixelArt.Grid("torch2", Torch(new[] { "...o.o..", "..oyyo..", ".oyyyyo.", ".oyywyo.", "..oyyo..", "...oo..." }), 16, true, false, TorchPal);
+
             PixelArt.Grid("skull", new[]
             {
                 "..eeee..", ".eeeeee.", ".ekeekeE", ".eeeeee.", "..eEEe..", "..e.e.e.",
-            }, 16, outline: false, flash: false, scale: 2);
+            }, 8, false, false);
+        }
+
+        // 횃불 = 불꽃(6행) + 막대/받침(6행)
+        static string[] Torch(string[] flame)
+        {
+            var o = new string[flame.Length + 7];
+            for (int i = 0; i < flame.Length; i++) o[i] = flame[i];
+            string[] stand = { "...bb...", "...bb...", "...bb...", "..NMMN..", "..NMMN..", "...NN...", "...NN..." };
+            for (int i = 0; i < stand.Length; i++) o[flame.Length + i] = stand[i];
+            return o;
         }
 
         // ───────── 바닥 ─────────
-        // 큰 판석 한 장 = 한 칸. 줄눈은 오른쪽/아래 1px. 4x4 블록 단위로 명도를 아주 조금 달리해 얼룩진 석재 질감을 만든다.
-        // 0: 민무늬, 1: 얼룩, 2: 금, 3: 이끼, 4: 웅덩이, 5: 잔해
-        static Color32[] MakeFloor(int variant)
+        // 큰 판석 한 칸: 왼쪽/위 가장자리 밝게, 오른쪽/아래 어둡게, 줄눈은 오른쪽/아래 1px.
+        // 0 민무늬, 1 얼룩, 2 금, 3 이끼, 4 웅덩이, 5 잔해 — 디테일은 손으로 찍은 몇 점뿐.
+        static string[] MakeFloor(int variant)
         {
-            var px = new Color32[Tile * Tile];
+            var rows = new string[Tile];
             for (int y = 0; y < Tile; y++)
-                for (int x = 0; x < Tile; x++)
-                {
-                    bool mortar = x == Tile - 1 || y == Tile - 1;
-                    if (mortar) { px[y * Tile + x] = FloorMortar; continue; }
-                    int h = Hash(x / 4, y / 4, 3) % 5;                  // 4x4 블록 저주파 변화
-                    px[y * Tile + x] = h == 0 ? FloorLite : h == 1 ? FloorDark : FloorBase;
-                }
-
+            {
+                if (y == 0) rows[y] = "bbbbbbbbbbbbbbbm";
+                else if (y < 14) rows[y] = "baaaaaaaaaaaaaam";
+                else if (y == 14) rows[y] = "caaaaaaaaaaaaacm";
+                else rows[y] = "mmmmmmmmmmmmmmmm";
+            }
             switch (variant)
             {
-                case 1:   // 약한 얼룩 점
-                    for (int i = 0; i < 5; i++)
-                    {
-                        int x = 2 + Hash(i, 1, 11) % 19, y = 2 + Hash(i, 2, 11) % 19;
-                        px[y * Tile + x] = (i & 1) == 0 ? FloorLite : FloorDark;
-                    }
+                case 1:   // 얼룩 점
+                    rows = Sprites32.Over(rows, 4, 4, "b"); rows = Sprites32.Over(rows, 9, 11, "b"); rows = Sprites32.Over(rows, 12, 7, "b");
+                    rows = Sprites32.Over(rows, 3, 9, "c"); rows = Sprites32.Over(rows, 10, 3, "c");
                     break;
                 case 2:   // 짧은 금
-                    {
-                        int[,] c = { { 5, 7 }, { 6, 8 }, { 7, 8 }, { 8, 9 }, { 9, 10 }, { 10, 10 }, { 11, 11 }, { 12, 12 }, { 13, 12 }, { 14, 13 } };
-                        for (int i = 0; i < c.GetLength(0); i++) px[c[i, 1] * Tile + c[i, 0]] = FloorCrack;
-                        px[9 * Tile + 8] = FloorCrack; px[12 * Tile + 11] = FloorCrack;
-                        break;
-                    }
-                case 3:   // 이끼: 초록빛을 약하게 섞은 얼룩 2군데
-                    {
-                        Color32 moss = K.Hex(0x2a3d3a), moss2 = K.Hex(0x2f4440);
-                        Blob(px, 7, 8, 4, 3, moss); Blob(px, 8, 8, 2, 1, moss2);
-                        Blob(px, 16, 15, 3, 2, moss);
-                        break;
-                    }
-                case 4:   // 웅덩이: 살짝 푸른 타원 + 윗가장자리 밝은 선
-                    {
-                        Color32 water = K.Hex(0x2a3452), rim = K.Hex(0x34406a);
-                        Blob(px, 12, 13, 7, 4, water);
-                        for (int x = 7; x <= 16; x++) if (px[10 * Tile + x].Equals(water)) px[10 * Tile + x] = rim;
-                        break;
-                    }
-                case 5:   // 잔해: 작은 돌 3개 (그림자 1px)
-                    {
-                        Color32 stone = K.Hex(0x383a52), shade = K.Hex(0x1c1d30);
-                        int[,] s = { { 6, 7 }, { 15, 11 }, { 9, 16 } };
-                        for (int i = 0; i < 3; i++)
-                        {
-                            int sx = s[i, 0], sy = s[i, 1];
-                            px[(sy + 2) * Tile + sx] = shade; px[(sy + 2) * Tile + sx + 1] = shade; px[(sy + 2) * Tile + sx + 2] = shade;
-                            for (int dy = 0; dy < 2; dy++) for (int dx = 0; dx < 3; dx++) px[(sy + dy) * Tile + sx + dx] = stone;
-                        }
-                        break;
-                    }
+                    rows = Sprites32.Over(rows, 4, 4, "x"); rows = Sprites32.Over(rows, 5, 5, "xx"); rows = Sprites32.Over(rows, 6, 7, "x");
+                    rows = Sprites32.Over(rows, 7, 8, "xx"); rows = Sprites32.Over(rows, 8, 10, "x"); rows = Sprites32.Over(rows, 9, 11, "x");
+                    break;
+                case 3:   // 이끼
+                    rows = Sprites32.Over(rows, 5, 5, "gg"); rows = Sprites32.Over(rows, 6, 4, "gggg"); rows = Sprites32.Over(rows, 7, 5, "ggg");
+                    rows = Sprites32.Over(rows, 11, 10, "ggg"); rows = Sprites32.Over(rows, 12, 11, "gg");
+                    break;
+                case 4:   // 웅덩이 (윗가장자리 한 줄 밝게)
+                    rows = Sprites32.Over(rows, 6, 5, "rrrrrr"); rows = Sprites32.Over(rows, 7, 4, "wwwwwwww");
+                    rows = Sprites32.Over(rows, 8, 3, "wwwwwwwwww"); rows = Sprites32.Over(rows, 9, 4, "wwwwwwww"); rows = Sprites32.Over(rows, 10, 5, "wwwwww");
+                    break;
+                case 5:   // 잔해: 작은 돌 3개 (아래 1px 그림자)
+                    rows = Sprites32.Over(rows, 4, 3, "sss"); rows = Sprites32.Over(rows, 5, 3, "sss"); rows = Sprites32.Over(rows, 6, 3, "ccc");
+                    rows = Sprites32.Over(rows, 8, 10, "ss"); rows = Sprites32.Over(rows, 9, 10, "ss"); rows = Sprites32.Over(rows, 10, 10, "cc");
+                    rows = Sprites32.Over(rows, 11, 5, "sss"); rows = Sprites32.Over(rows, 12, 5, "ccc");
+                    break;
             }
-            return px;
-        }
-
-        static void Blob(Color32[] px, int cx, int cy, int rx, int ry, Color32 c)
-        {
-            for (int y = cy - ry; y <= cy + ry; y++)
-                for (int x = cx - rx; x <= cx + rx; x++)
-                {
-                    if (x < 0 || y < 0 || x >= Tile - 1 || y >= Tile - 1) continue;
-                    float dx = (float)(x - cx) / rx, dy = (float)(y - cy) / ry;
-                    if (dx * dx + dy * dy <= 1f) px[y * Tile + x] = c;
-                }
+            return rows;
         }
 
         // ───────── 벽 ─────────
-        // 벽 정면: 벽돌(12x6) 러닝본드. 위쪽 하이라이트/아래쪽 그림자로 입체감.
-        static Color32[] MakeWallFace()
+        // 정면: 벽돌 4단. 각 단 = 하이라이트(h) / 벽돌(a) / 그림자(c) / 줄눈(m). 단마다 세로 줄눈 위치를 엇갈리게.
+        static string[] WallFace()
         {
-            var px = new Color32[Tile * Tile];
-            for (int y = 0; y < Tile; y++)
-                for (int x = 0; x < Tile; x++)
-                {
-                    int row = y / 6;
-                    int bx = (x + (row % 2 == 1 ? 6 : 0)) % 12;
-                    int brick = (x + (row % 2 == 1 ? 6 : 0)) / 12;
-                    bool mortar = (y % 6 == 5) || bx == 11;
-                    Color32 c;
-                    if (mortar) c = WallMortar;
-                    else if (y % 6 == 0) c = WallHi;
-                    else if (y % 6 == 4) c = WallShade;
-                    else
-                    {
-                        int h = Hash(brick, row, 5) % 4;
-                        c = h == 0 ? WallAlt : h == 1 ? WallAlt2 : WallBase;
-                        if (Hash(x, y, 9) % 11 == 0) c = WallAlt;
-                    }
-                    px[y * Tile + x] = c;
-                }
-            return px;
+            string[] A = { "hhhhhhhmhhhhhhhm", "aaaaaaamaaaaaaam", "cccccccmcccccccm", "mmmmmmmmmmmmmmmm" };
+            string[] B = { "hhhmhhhhhhhmhhhh", "aaamaaaaaaamaaaa", "cccmcccccccmcccc", "mmmmmmmmmmmmmmmm" };
+            var rows = Sprites32.Stack(A, B, A, B);
+            rows = Sprites32.Over(rows, 1, 2, "dd"); rows = Sprites32.Over(rows, 5, 8, "ddd"); rows = Sprites32.Over(rows, 9, 10, "dd"); rows = Sprites32.Over(rows, 13, 5, "dd");
+            return rows;
         }
 
-        // 벽 윗면(아래쪽 벽에서 보이는 단면): 큰 석판 + 모서리 하이라이트
-        static Color32[] MakeWallCap()
+        // 윗면(아래쪽 벽): 큰 석판 + 모서리
+        static string[] WallCap()
         {
-            var px = new Color32[Tile * Tile];
+            var rows = new string[Tile];
             for (int y = 0; y < Tile; y++)
-                for (int x = 0; x < Tile; x++)
-                {
-                    Color32 c = (Hash(x / 3, y / 3, 6) % 4 == 0) ? WallAlt2 : WallBase;
-                    if (y == 0 || x == 0) c = WallHi;
-                    if (y == Tile - 1 || x == Tile - 1) c = WallShade;
-                    if (y == Tile - 2) c = WallAlt;
-                    px[y * Tile + x] = c;
-                }
-            return px;
+            {
+                if (y == 0) rows[y] = "hhhhhhhhhhhhhhhh";
+                else if (y < 14) rows[y] = "haaaaaaaaaaaaaac";
+                else if (y == 14) rows[y] = "cccccccccccccccc";
+                else rows[y] = "mmmmmmmmmmmmmmmm";
+            }
+            rows = Sprites32.Over(rows, 4, 3, "dd"); rows = Sprites32.Over(rows, 9, 9, "ddd"); rows = Sprites32.Over(rows, 11, 4, "dd");
+            return rows;
         }
     }
 }

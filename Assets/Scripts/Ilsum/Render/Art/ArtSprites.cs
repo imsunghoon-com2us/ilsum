@@ -22,24 +22,34 @@ namespace Ilsum
             {
                 "....wwwwww....", "...wwwwwwww...", "..wwwwwwwwww..", "..wwkkwwkkww..", "..wwkkwwkkww..", "..wwwwwwwwww..", "..wwwwkkwwww..",
                 "..wwwwwwwwww..", ".wwwwwwwwwwww.", ".wwwcwwwwcwww.", ".wwwwwwwwwwww.", ".ww.ww.ww.ww..", ".w..w..w..w...", "..............",
-            }, 48, scale: 3);
+            }, 32, scale: 2);
+            PixelArt.Grid("ghost2", new[]
+            {
+                "....wwwwww....", "...wwwwwwww...", "..wwwwwwwwww..", "..wwkkwwkkww..", "..wwkkwwkkww..", "..wwwwwwwwww..", "..wwwwkkwwww..",
+                "..wwwwwwwwww..", ".wwwwwwwwwwww.", ".wwwcwwwwcwww.", ".wwwwwwwwwwww.", ".ww.ww.ww.ww..", ".w..w..w..w...", "..............",
+            }, 32, scale: 2);
             PixelArt.Grid("ghost1", new[]
             {
                 "....wwwwww....", "...wwwwwwww...", "..wwwwwwwwww..", "..wwkkwwkkww..", "..wwkkwwkkww..", "..wwwwwwwwww..", "..wwwwkkwwww..",
                 "..wwwwwwwwww..", ".wwwwwwwwwwww.", ".wwwcwwwwcwww.", ".wwwwwwwwwwww.", "..ww.ww.ww.ww.", "...w..w..w..w.", "..............",
-            }, 48, scale: 3);
+            }, 32, scale: 2);
 
             // 악마(덩치형)
             PixelArt.Grid("demon0", new[]
             {
                 ".e..........e.", ".ee........ee.", "..rrrrrrrrrr..", ".rrrrrrrrrrrr.", ".rryyrrrryyrr.", ".rrykrrrrkyrr.", ".rrrrrrrrrrrr.",
                 "..rrwrrrrwrr..", ".rrrrrrrrrrrr.", "rrRrrrrrrrrRrr", "rrRrrRrrRrrRrr", ".RRrrRrrRrrRR.", "..rrr....rrr..", ".BBB......BBB.",
-            }, 48, scale: 3);
+            }, 32, scale: 2);
+            PixelArt.Grid("demon2", new[]
+            {
+                ".e..........e.", ".ee........ee.", "..rrrrrrrrrr..", ".rrrrrrrrrrrr.", ".rryyrrrryyrr.", ".rrykrrrrkyrr.", ".rrrrrrrrrrrr.",
+                "..rrwrrrrwrr..", ".rrrrrrrrrrrr.", "rrRrrrrrrrrRrr", "rrRrrRrrRrrRrr", ".RRrrRrrRrrRR.", "..rrr....rrr..", ".BBB......BBB.",
+            }, 32, scale: 2);
             PixelArt.Grid("demon1", new[]
             {
                 ".e..........e.", ".ee........ee.", "..rrrrrrrrrr..", ".rrrrrrrrrrrr.", ".rryyrrrryyrr.", ".rrykrrrrkyrr.", ".rrrrrrrrrrrr.",
                 "..rrwrrrrwrr..", ".rrrrrrrrrrrr.", "rrRrrrrrrrrRrr", "rrRrrRrrRrrRrr", ".RRrrRrrRrrRR.", "...rrr..rrr...", "..BBB....BBB..",
-            }, 48, scale: 3);
+            }, 32, scale: 2);
 
             // 사신(보스)
             string[] death =
@@ -71,13 +81,14 @@ namespace Ilsum
                 "...p.....pp...p...pp....",
                 "..........p..........p..",
             };
-            PixelArt.Grid("death0", death, 96, scale: 3);
+            PixelArt.Grid("death0", death, 64, scale: 2);
+            PixelArt.Grid("death2", death, 64, scale: 2);
             string[] death1 = (string[])death.Clone();
             death1[22] = "...pppp.ppp.pppp.pppp...";
             death1[23] = "....pp...ppp..pp...ppp..";
             death1[24] = ".....p....pp...p....pp..";
             death1[25] = "...........p..........p.";
-            PixelArt.Grid("death1", death1, 96, scale: 3);
+            PixelArt.Grid("death1", death1, 64, scale: 2);
         }
 
         static void RegisterItems()

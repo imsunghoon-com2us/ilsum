@@ -31,6 +31,8 @@ namespace Ilsum
     {
         public EType type;
         public bool boss, dead, hitDone, ticked;
+        /// <summary>이번 프레임에 걸어서 이동했는지 (렌더러가 걷기 애니메이션 재생 여부에 사용)</summary>
+        public bool moving;
         public float kx, ky, kbR, r, hp, maxHp, spd, dmg;
         public EState state;
         public float st, cd, flash, spawnT, face, aim, wmax, actT, actDur, cs, sgn;

@@ -86,6 +86,7 @@ namespace Ilsum
         void UpdEnemy(Enemy e, float dt)
         {
             e.flash = Mathf.Max(0f, e.flash - dt);
+            e.moving = false;
             e.x += e.kx * dt; e.y += e.ky * dt;
             float fr = Mathf.Exp(-6f * dt); e.kx *= fr; e.ky *= fr;
             e.x = K.Clamp(e.x, -K.Bound + e.r, K.Bound - e.r); e.y = K.Clamp(e.y, -K.Bound + e.r, K.Bound - e.r);
@@ -99,9 +100,10 @@ namespace Ilsum
             {
                 e.face = toP; e.cd -= dt;
                 float stopD = e.type == EType.Dasher ? 170f : e.r + P.r + 14f;
-                if (d > stopD) { e.x += dx / d * e.spd * dt; e.y += dy / d * e.spd * dt; e.walk += e.spd * dt; }
+                if (d > stopD) { e.x += dx / d * e.spd * dt; e.y += dy / d * e.spd * dt; e.walk += e.spd * dt; e.moving = true; }
                 else if (e.type == EType.Dasher)
                 {
+                    e.moving = true; e.walk += e.spd * dt * 0.5f;
                     // 대시러는 플레이어 주위를 맴돈다
                     float k = d < 120f ? -0.5f : 0f;
                     e.x += (dx / d * k - dy / d * 0.45f * e.sgn) * e.spd * dt;
