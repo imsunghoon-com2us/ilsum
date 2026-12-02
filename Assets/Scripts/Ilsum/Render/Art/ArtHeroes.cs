@@ -19,9 +19,9 @@ namespace Ilsum
             { 'k', K.Hex(0x1c1228) },
             { 's', K.Hex(0xf8c8a0) }, { 'S', K.Hex(0xd08c6c) },                                    // 피부/그림자
             { 'e', K.Hex(0x3a78e8) }, { 'E', K.Hex(0x1c1c48) }, { 'w', K.Hex(0xffffff) },          // 홍채/눈동자/하이라이트
-            { 'H', K.Hex(0xb8642c) }, { 'h', K.Hex(0xf0a050) }, { 'd', K.Hex(0x703a1c) },                                    // 머리카락(기본/밝음)
+            { 'H', K.Hex(0xb8642c) }, { 'h', K.Hex(0xf8aa3c) }, { 'd', K.Hex(0x703a1c) },                                    // 머리카락(기본/밝음)
             { 'R', K.Hex(0xd83a34) }, { 'r', K.Hex(0xff7a58) }, { 'D', K.Hex(0x8a1c2c) },          // 붉은 갑옷(기본/밝음/어둠)
-            { 'g', K.Hex(0xf8d850) }, { 'G', K.Hex(0xc09420) },                                    // 금
+            { 'g', K.Hex(0xffd830) }, { 'G', K.Hex(0xc09420) },                                    // 금
             { 'm', K.Hex(0xe0e4f0) }, { 'M', K.Hex(0xa0a8c8) }, { 'N', K.Hex(0x646c98) },          // 금속
             { 'b', K.Hex(0x9a6a40) }, { 'B', K.Hex(0x60402c) },                                    // 가죽/신발
         };
@@ -39,149 +39,258 @@ namespace Ilsum
         }
 
         // ───────── 전사 (붉은 갑옷, 머리띠, 삐죽한 주황갈색 머리) ─────────
-        // 미러 없이 16x24 전폭을 직접 찍는다. 얼굴은 오른쪽(진행 방향)으로 틀어 눈이 앞 가장자리에 모이고,
-        // 왼쪽 어깨(가까운 쪽)는 크게, 주먹은 크게, 다리는 약한 보폭으로 비대칭을 준다. 좌향은 렌더 시 반전.
-
-        // 3/4 정면 머리 (11행)
-        static readonly string[] DownHead =
+        // 미러 없이 프레임마다 직접 찍은 22행(셀 안 2~23행) 비대칭 3/4 포즈. 얼굴은 오른쪽(진행 방향)을 본다(왼쪽은 렌더 시 반전).
+        // 구성: 머리 9행 / 몸통 7행(흰 어깨 갑옷, 큰 주먹, 금 허리띠) / 다리 6행. 눈은 1개를 앞 가장자리 쪽에 붙이고 코·입은 생략한다.
+        static readonly string[] W_down0 =
         {
-            "...kk.kk.k......",
-            "..kHhHkHHHHk....",
-            "..kHhHHHHHHHHk..",
-            "..kRRrRRRRRRRk..",
-            "..kHsSSSSSSSsk..",
-            "..kHsssssssEsk..",
-            "..kHsssssssesk..",
-            "..kdkssssssssk..",
-            "...kkSSSSSSkk...",
+            "................",
+            "................",
+            "....k.kkkk......",
+            "...kHkHHHHHk....",
+            "...kHhhHHHHHk...",
+            "..kRrRRRRRRRk...",
+            "..kRRRRRRRRRk...",
+            "...kHhssssEssk..",
+            "...khsssssessk..",
+            "...kdkssssssk...",
+            "....kkSSSSkk....",
+            "...kmmmkRRRRk...",
+            "..kmmmMkRhRRRkk.",
+            ".kRRDDkRRRRRRk..",
+            ".kRRSkRRRRRDsk..",
+            ".kssskRRRRRDssk.",
+            ".kssSkggggggssk.",
+            "..kkkkDDDDDDkk..",
+            "...kDDRRRRDDk...",
+            "...kRDDkkRRDk...",
+            "...kDDDkkkDDk...",
+            "....kbbk.kbbk...",
+            "..kbbBBk.kBBbbk.",
+            "..kkkkkk.kkkkk..",
         };
-        static readonly string[] DownTorso =
+        static readonly string[] W_down1 =
         {
-            ".kMmmmkRRRRkmmmk",
-            ".kmmMMkRrRRRkMMk",
-            ".kRRDDkRRRRRkDRk",
-            ".kRRDDkRRRRRkDRk",
-            ".kRDSkRRRRRRkSDk",
-            ".kssSkGgggGGkssk",
-            ".kssSkRRRRRRkssk",
-            ".kkkkkRRRRRRkkk.",
-            "...kDRRRRRRDDk..",
+            "................",
+            "................",
+            "...k..kkkk......",
+            "...kHkhHHHk.....",
+            "...kHhHHHHHk....",
+            "..kRrRRRRRRRk...",
+            "..kRRRRRRRRRk...",
+            "..kHhsssssEsk...",
+            "..kHhsssssesk...",
+            "...kHsssssssk...",
+            "...kkSSSSSkk....",
+            "..kmmmkRRRRk....",
+            ".kmmMMkRRRRRk...",
+            ".kRDDDkRRRRRkk..",
+            ".kRRDkRRRRRDRk..",
+            ".kssSkRRRRRDsk..",
+            ".kssSkggggggsk..",
+            "..kkkDDDDDDkk...",
+            "...kDDRRRDDDk...",
+            "...kRDDkkDRDk...",
+            "...kbbkkkdbbk...",
+            "...kbBbkkBBBk...",
+            "..kBBBBkkBBBBk..",
+            "..kkkkk..kkkkk..",
         };
-        static readonly string[] LegsStand =
+        static readonly string[] W_down2 =
         {
-            "...kDRRkkRRDk...",
-            "..kRRDDk.kDRRRk.",
-            ".kbbbbbk.kbbbbbk",
-            ".kbBBBBk.kbBBBBk",
-            ".kBBBBBk.kBBBBBk",
-            ".kkkkkkk.kkkkkkk",
+            "................",
+            "................",
+            "...k..kkkk......",
+            "..kHkhhHHHk.....",
+            "..kHhhHHHHHk....",
+            "..kRrRRRRRRRk...",
+            "..kRRRRRRRRRk...",
+            "..kHhsssssEsk...",
+            "..kHssssssesk...",
+            "...khsssssssk...",
+            "...kkkSSSSkk....",
+            "..kmmmkRRRRk....",
+            ".kmMMMkRhRRRk...",
+            ".kRRDDkRRRRRk...",
+            ".kRDDkkRRRRDRk..",
+            ".kssSkRRRRRDsk..",
+            ".kssSkggggggsk..",
+            "..kkkDDDDDDkk...",
+            "...kDRRRRDDDk...",
+            "..kDDDRkkDDRk...",
+            "..kbbDk.kkbbk...",
+            ".kBbbkk.kkBbk...",
+            ".kBBBbk.kkBBBk..",
+            ".kkkkkk..kkkkk..",
         };
-        // 왼발 앞, 오른발 뒤(들림)
-        static readonly string[] LegsA =
+        static readonly string[] W_up0 =
         {
-            "...kDRRkkRRDk...",
-            "..kRRDDk.kRRDk..",
-            ".kbbbbbk.kbbbk..",
-            ".kbBBBBk.kBBBBk.",
-            ".kBBBBBk.kkkkkk.",
-            ".kkkkkkk........",
-        };
-        // 오른발 앞, 왼발 뒤(들림)
-        static readonly string[] LegsB =
-        {
-            "...kDRRkkRRDk...",
-            "..kbbbk.kDRRDDk.",
-            ".kBBBBk.kbbbbbk.",
-            ".kkkkkk.kbBBBBBk",
-            "........kBBBBBBk",
-            "........kkkkkkkk",
-        };
-
-        // 후면 머리/상체
-        static readonly string[] UpHead =
-        {
-            "...k.k.kk.......",
-            "..kHhHkHHHHk....",
-            "..kHhHHHHhHHHk..",
-            "..kRRrRRRRRRRk..",
+            "................",
+            "................",
+            ".....kk.kkk.....",
+            "...kHhhHHHHk....",
+            "..kHhHHHHHHHk...",
+            "..kRrRRRRRRRRk..",
+            "..kRRRRRRRRRRk..",
             "..kHHHHHHHHHHk..",
-            "..kHHHhHHHHHHk..",
-            "..kHHHHHHHHdHk..",
-            "..kdHHHHHHHHdk..",
-            "...kkSSSSSSkk...",
-        };
-        static readonly string[] UpTorso =
-        {
-            ".kMmmmkRRRRkmmmk",
-            ".kmmMMkRrRRRkMMk",
-            ".kRRDDkRRRRRkDRk",
-            ".kRRDDkRRRRRkDRk",
-            ".kRDSkRRRRRRkSDk",
-            ".kssSkGgggGGkssk",
-            ".kssSkRRRRRRkssk",
-            ".kkkkkRRRRRRkkk.",
-            "...kDRRRRRRDDk..",
-        };
-
-        // 측면 (오른쪽을 봄): 눈 1개가 앞 가장자리에서 2칸 안쪽, 코 1점
-        static readonly string[] SideHead =
-        {
-            "...kk.kk.k......",
-            "..kHhHkHHHHk....",
             "..kHhHHHHHHHHk..",
-            "..kRRrRRRRRRRk..",
-            "..kHsSSSSSSSsk..",
-            "..kHsssssssEsk..",
-            "..kHsssssssesk..",
-            "..kdkssssssssk..",
-            "...kkSSSSSSkk...",
+            "...khHHHHHHHk...",
+            "...kkhhhhhHkk...",
+            "..kmmkDRRDkmmk..",
+            ".kmMMkRRhRkMMmk.",
+            ".kRRDkRRRRkDRRk.",
+            ".kRDDkRRRRRkDRk.",
+            ".kssSkRRRRRkSsk.",
+            "..kkkggggggkkkk.",
+            "..kkkDDDDDDDkk..",
+            "...kRDDRRRDDk...",
+            "...kRDDkkDDRk...",
+            "...kbDBkkkbbk...",
+            "...kbbBkkkBbk...",
+            "..kbBBBkkkBBBk..",
+            "..kkkkkk.kkkkk..",
         };
-        static readonly string[] SideTorso =
+        static readonly string[] W_up1 =
         {
+            "................",
+            "................",
+            ".....kk.kkk.....",
+            "...kHhHHHHHk....",
+            "...kHhHHHHHHk...",
+            "..kRrRRRRRRRRk..",
+            "..kRRRRRRRRRRk..",
+            "..kHHHHHHHHHHk..",
+            "..kHHHHHHHHHHk..",
+            "...kHHHHHHHHk...",
+            "...kkhhhhhHkk...",
+            "..kmmmkRRRkMmk..",
+            ".kmMMMkRrRkMMmk.",
+            ".kRRDDkRRRkDRRk.",
+            ".kRDDkRRRRkDDRk.",
+            ".ksshkRRRRDkssk.",
+            "..kkkHgggggkkk..",
+            "..kkkkDDDDDDkk..",
+            "...kDDRRRRDDk...",
+            "...kRDDkkDDDk...",
+            "...kbDk.kkdbk...",
+            "...kbbk.kBBbk...",
+            "..kBBBBk.kBBBk..",
+            "..kkkkk..kkkkk..",
+        };
+        static readonly string[] W_up2 =
+        {
+            "................",
+            "................",
+            ".....kk.kkk.....",
+            "...kHhHHHHHk....",
+            "...kHhHHHHHHk...",
+            "..kRrRRRRRRRRk..",
+            "..kRRRRRRRRRRk..",
+            "..kHHHHHHHHHHk..",
+            "..kHHHHHHHHHHk..",
+            "...kHHHHHHHHk...",
+            "...kkhhhhhHkk...",
+            "..kmmkRRRRRkmk..",
+            ".kmMMkRRhRRkMmk.",
+            ".kRRDkRRRRRkDRk.",
+            ".kRDDkRRRRRkDRk.",
+            ".kssSkRRRRRDssk.",
+            "..kkkgggggggkkk.",
+            "..kkkDDDDDDDkk..",
+            "...kRDDRRRDDk...",
+            "...kRDDkkDDDk...",
+            "...kbbDkkBbbk...",
+            "...kbBBkkBbbk...",
+            "..kBBBBkkBBBBk..",
+            "..kkkkk..kkkkk..",
+        };
+        static readonly string[] W_side0 =
+        {
+            "................",
+            "................",
+            "....kkkkkk......",
+            "...kHhHHHHk.....",
+            "..kHhHhHHHHk....",
+            "..kRRRRRRRRRk...",
+            "..kRDRRRRRRRk...",
+            "..kHHsssssEsk...",
+            "..kHHsssssesk...",
+            "...kHsssssssk...",
+            "...kkMMkSSSkk...",
+            "...kmmmmkRRk....",
+            "..kmMMmmkRRk....",
+            "..kRDDkkRRRRk...",
+            "..kkssSkRRRssk..",
+            "...kssSkRRkssk..",
+            "....kkgggggkk...",
+            "....kDDDDDkk....",
+            "....kRRRRDk.....",
+            "....kRDDDDk.....",
+            "...kRDDkDDk.....",
+            "...kbbbBbbk.....",
+            "....kBBBBBbbk...",
+            "...kkkkkkkkk....",
+        };
+        static readonly string[] W_side1 =
+        {
+            "................",
+            "................",
+            "...k.kkkk.......",
+            "...kHhhHHHk.....",
+            "...kHhHhHHHk....",
+            "..kRRDRRRRRRk...",
+            "..kRDRRRRRRRk...",
+            "..kHHsssssEsk...",
+            "..kHHsssssesk...",
+            "...kHsssssssk...",
+            "...kkMMkSSkk....",
+            "...kmmmmkRRk....",
+            "...kmMMmkRRk....",
+            "...kRDDkRRRkk...",
+            "...kssSkRRssk...",
+            "...kssSkRRkssk..",
+            "....kkkgggkssk..",
+            "....kDDDDDkkk...",
+            "...kDRRRRDk.....",
+            "...kRDkkRDkk....",
+            "..kbRDkkRDDbk...",
+            ".kbbBk..kbBbbk..",
+            ".kBBBk...kBBBk..",
+            ".kkkkk...kkkkk..",
+        };
+        static readonly string[] W_side2 =
+        {
+            "................",
+            "................",
+            "....k.kkkk......",
+            "...kHhhHHHk.....",
+            "...kHhhhHHHk....",
+            "..kRRDRRRRRDk...",
+            "..kRDRRRRRRRk...",
+            "..kHHsssssEsk...",
+            "..kHHsssssesk...",
+            "...kHsssssssk...",
+            "....kMMkSSkk....",
             "....kmmmkRRk....",
             "...kmMMmkRRRk...",
-            "...kRDDkRRRRRk..",
-            "...kRDDkRRRRRk..",
-            "...kRDDkRRRRRk..",
-            "...kssSkRRRkssk.",
-            "...kkkkkGgGGgkk.",
-            "....kDRRRRRDk...",
-            "....kDRRRRRDDk..",
-        };
-        static readonly string[] SideLegsStand =
-        {
+            "...kRDDkRRRRkk..",
+            "...kssSkRRkssk..",
+            "...kssskRRkssk..",
+            "....kkkggggkkk..",
+            "....kDDDDDkkk...",
             "....kDRRRRDk....",
-            "....kRRDRDDk....",
-            "....kbbbbbbk....",
-            "....kbBBBBbk....",
-            "....kBBBBBBBk...",
-            "....kkkkkkkkk...",
-        };
-        static readonly string[] SideLegs1 =
-        {
-            "....kDRRRRDk....",
-            "..kRRk..kRDDk...",
-            "..kbbbk..kbbbk..",
-            ".kbBBBk...kBBBBk",
-            ".kBBBBk...kBBBBk",
-            ".kkkkkk...kkkkkk",
-        };
-        static readonly string[] SideLegs2 =
-        {
-            "....kDRRRRDk....",
-            "...kRRDk.kRRk...",
-            "..kbbbbk.kbbk...",
-            "..kBBBBBk.kBBk..",
-            "..kkkkkkk.kkkk..",
-            "................",
+            "...kbRDkkRRDk...",
+            "..kbbbRkkkDdbk..",
+            "..kBbbk..kdBBk..",
+            "..kBBbk..kBBBk..",
+            "..kkkkk...kkk...",
         };
 
         static void RegisterWarrior()
         {
             const string n = "hero_w";
-            Reg(n + "_down", Sprites32.Stack(DownHead, DownTorso, LegsStand), Sprites32.Stack(DownHead, DownTorso, LegsA), Sprites32.Stack(DownHead, DownTorso, LegsB), WarriorPal);
-            Reg(n + "_up", Sprites32.Stack(UpHead, UpTorso, LegsStand), Sprites32.Stack(UpHead, UpTorso, LegsA), Sprites32.Stack(UpHead, UpTorso, LegsB), WarriorPal);
-            Reg(n + "_side", Sprites32.Stack(SideHead, SideTorso, SideLegsStand), Sprites32.Stack(SideHead, SideTorso, SideLegs1), Sprites32.Stack(SideHead, SideTorso, SideLegs2), WarriorPal);
+            Reg(n + "_down", W_down0, W_down1, W_down2, WarriorPal);
+            Reg(n + "_up", W_up0, W_up1, W_up2, WarriorPal);
+            Reg(n + "_side", W_side0, W_side1, W_side2, WarriorPal);
         }
     }
 }
