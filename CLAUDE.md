@@ -12,11 +12,29 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 메인 씬은 `Assets/Scenes/Game.unity` 하나뿐이며, 씬에는 카메라와 `GameBootstrap` 오브젝트만 있다. 나머지(HUD, 메시, 텍스트)는 전부 런타임에 코드로 생성한다
 - 씬/머티리얼/폰트 에셋은 에디터 메뉴 **Ilsum/Setup All**(`Assets/Editor/IlsumSetup.cs`)로 재생성할 수 있다. Gamma 색 공간, WebGL 설정, 커스텀 템플릿 지정도 여기서 한다
-- **WebGL 빌드**: 메뉴 `Ilsum/Build WebGL` 또는 `IlsumBuild.BuildWebGL` (출력 `Builds/WebGL`, gitignore 대상). 배치 모드: `unity build --target WebGL --execute-method Ilsum.EditorTools.IlsumBuild.BuildWebGL -o Builds/WebGL`
-- **배포(GitHub Pages)**: `Ilsum/Build WebGL`로 빌드한 뒤 `./Tools/deploy-pages.sh` 실행 → `gh-pages` 브랜치를 단일 커밋으로 force push (main은 건드리지 않음). Pages 소스는 `gh-pages` `/`, URL은 https://imsunghoon-com2us.github.io/ilsum/ . Pages는 `Content-Encoding` 헤더를 줄 수 없으므로 **`decompressionFallback = true`(IlsumSetup)를 유지**해야 한다. 소스 변경 직후에는 `gh api -X POST repos/imsunghoon-com2us/ilsum/pages/builds`로 Pages 빌드를 트리거해야 할 수 있음
+- **WebGL 빌드**(출력 `Builds/WebGL`, gitignore 대상): 프로파일이 둘이다. 설정은 빌드마다 명시적으로 덮어쓴다
+  - **Dev** — 메뉴 `Ilsum/Build WebGL (Dev)` / `IlsumBuild.BuildWebGL`. 빌드가 빠른 설정(`BuildTimes`, `OptimizeSpeed`, Strip Medium). 개발 중 확인용
+  - **Release** — 메뉴 `Ilsum/Build WebGL (Release)` / `IlsumBuild.BuildWebGLRelease`. 용량 최우선(`DiskSizeLTO`, `OptimizeSize`, Strip High). 빌드가 오래 걸리므로 **배포 직전에만** 사용하고, 스트리핑 High는 반드시 브라우저 스모크 테스트(`--smoke`)로 확인
+  - 배치 모드: `unity build --target WebGL --execute-method Ilsum.EditorTools.IlsumBuild.BuildWebGL[Release] -o Builds/WebGL`
+  - 빌드 후 `Logs/ilsum-build-report.txt`(출력 파일 크기, 타입/에셋별 상위 크기, 포함 엔진 모듈)와 `Logs/ilsum-build.txt`(요약)가 생성된다. 에셋을 추가할 때마다 크기 증가를 확인할 것
+- **배포(GitHub Pages)**: `Ilsum/Build WebGL (Dev|Release)`로 빌드한 뒤 `./Tools/deploy-pages.sh` 실행 → `gh-pages` 브랜치를 단일 커밋으로 force push (main은 건드리지 않음). Pages 소스는 `gh-pages` `/`, URL은 https://imsunghoon-com2us.github.io/ilsum/ . Pages는 `Content-Encoding` 헤더를 줄 수 없으므로 **`decompressionFallback = true`(IlsumSetup)를 유지**해야 한다. 소스 변경 직후에는 `gh api -X POST repos/imsunghoon-com2us/ilsum/pages/builds`로 Pages 빌드를 트리거해야 할 수 있음
 - **에디터 작업은 `unity-mcp` 도구 사용**: 씬 조작, 콘솔 로그 확인(`Unity_GetConsoleLogs`), 에디터 코드 실행(`Unity_RunCommand`), 화면 캡처를 통한 시각 검증. 코드 변경 후 컴파일 오류도 `Unity_GetConsoleLogs`로 확인
 - **빌드/테스트는 unity CLI 사용** (`~/.unity/bin/unity`): batchmode 빌드, 테스트 실행 등 헤드리스·재현 가능한 작업. 같은 프로젝트를 에디터가 열고 있으면 배치 실행이 충돌하므로, 에디터가 열려 있을 때는 위 메뉴 메서드를 에디터 안에서 실행한다
 - 테스트 프레임워크(`com.unity.test-framework`)가 `Packages/manifest.json`에 없음. 테스트가 필요하면 패키지 추가 후 Test Runner 사용
+
+### 로딩 성능 (H5)
+
+- **측정**: `node Tools/measure-load.mjs <url> --net=4g --cpu=4 [--smoke]` — 헤드리스 Chrome(CDP)으로 캐시 없이 로딩 시간·전송량·콘솔 오류를 측정. `--smoke`는 시작→이동→공격 터치까지 확인(오류 시 종료 코드 1). 로컬은 `(cd Builds/WebGL && python3 -m http.server 8765)` 후 `http://localhost:8765/`
+- **기준선(2026-11-30, Pages 배포본, 4G 1.6Mbps/CPU 4x)**: 로딩 **73.2초**, 전송 12.92MB (wasm 8.41 / data 4.41 / framework 0.07). 이 조건에서는 다운로드가 대부분이라 **전송 크기 축소가 핵심**
+- **원칙**: 무거운 최적화는 기능 작업이 끝난 **릴리스 직전**에 한다(Release 빌드는 느리고, 콘텐츠가 늘면 최적화 대상이 바뀜). 대신 에셋을 추가할 때는 그 시점에 압축 설정(텍스처/오디오)을 맞추고 빌드 리포트로 증가량을 확인
+- **릴리스 직전 체크리스트**:
+  1. Release 프로파일로 빌드 → 기준선 대비 크기·시간 비교, `--smoke`로 회귀 확인
+  2. TMP 폰트를 정적 아틀라스로 고정(원본 TTF ~1MB 제외). 개발 중엔 동적 유지(누락 글리프 발견용)
+  3. 미사용 `com.unity.modules.*` 정리, URP/셰이더 변형 스트리핑
+  4. 시작 시 CPU 작업 분산(`SfxSynth` 18클립 합성을 프레임 분산, 첫 화면 먼저 표시) — 실측 비중 확인 후
+  5. Pages 압축 실험: `Disabled`(서버 gzip, `.wasm` 스트리밍 컴파일) vs 현재 Gzip 폴백(`decompressionFallback`) 비교
+  6. 필요 시 Brotli/헤더 제어가 되는 호스팅(Cloudflare Pages 등) 검토. GitHub Pages는 `.unityweb`(`application/vnd.unity`)를 압축하지 않고 `max-age=600`
+- 미사용 런타임 패키지(`com.unity.ai.inference` 등)는 제거했다. `com.unity.ai.assistant`/`com.unity.pipeline`은 unity-mcp·`unity` CLI용이므로 **제거 금지**
 
 ### 검증 시 주의 (에디터 플레이 모드)
 
