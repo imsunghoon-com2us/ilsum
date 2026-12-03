@@ -69,11 +69,14 @@ namespace Ilsum
                 }
         }
 
+        // 걷기 한 박자(프레임 전환)당 이동 거리(월드 단위). 영웅은 속도 168 에서 초당 약 5박자(한 사이클 0.76초), 고블린(66)은 약 3.7박자
+        const float HeroBeat = 32f, EnemyBeat = 18f;
+
         /// <summary>FF 식 4박자 걷기: 서기(0) → 왼발(1) → 서기(0) → 오른발(2). 멈춰 있으면 항상 서기.</summary>
-        static int WalkFrame(float walk, bool moving)
+        static int WalkFrame(float walk, bool moving, float beat)
         {
             if (!moving) return 0;
-            int p = ((int)(walk / 6f)) & 3;
+            int p = ((int)(walk / beat)) & 3;
             return p == 0 ? 1 : p == 2 ? 2 : 0;
         }
 
@@ -252,7 +255,7 @@ namespace Ilsum
         void DrawEnemy(Enemy e, float nowMs)
         {
             int t = (int)e.type;
-            int f = WalkFrame(e.walk, e.moving);
+            int f = WalkFrame(e.walk, e.moving, EnemyBeat);
             bool flipX = Mathf.Cos(e.face) < 0f;
             float baseline = Baseline(e.y, e.r);
             if (e.type == EType.Dasher) baseline -= 6f + Mathf.Sin(nowMs / 260f + e.x) * 3f;   // 유령은 둥둥 뜬다
@@ -317,7 +320,7 @@ namespace Ilsum
             }
 
             bool moving = Mathf.Sqrt(P.vx * P.vx + P.vy * P.vy) > 20f || P.dashT > 0f;
-            int f = WalkFrame(P.walk, moving);
+            int f = WalkFrame(P.walk, moving, HeroBeat);
             bool blink = P.inv > 0f && P.dashT <= 0f && ((int)(nowMs / 70f) & 1) == 1;
             bool hurtFlash = P.inv > 0.6f && P.dashT <= 0f;           // 피격/패링 직후 잠깐 하얗게
             float al = blink ? 0.45f : 1f;
