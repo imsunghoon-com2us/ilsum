@@ -69,8 +69,8 @@ namespace Ilsum
                 }
         }
 
-        // 걷기 한 박자(프레임 전환)당 이동 거리(월드 단위). 영웅은 속도 168 에서 초당 약 5박자(한 사이클 0.76초), 고블린(66)은 약 3.7박자
-        const float HeroBeat = 32f, EnemyBeat = 18f;
+        // 걷기 한 박자(프레임 전환)당 이동 거리(월드 단위). 영웅은 속도 168 에서 초당 약 3.5박자(한 사이클 1.14초), 고블린(66)은 약 3.7박자
+        const float HeroBeat = 48f, EnemyBeat = 18f;
 
         /// <summary>FF 식 4박자 걷기: 서기(0) → 왼발(1) → 서기(0) → 오른발(2). 멈춰 있으면 항상 서기.</summary>
         static int WalkFrame(float walk, bool moving, float beat)
