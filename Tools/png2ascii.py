@@ -10,7 +10,9 @@ PAL = {'k':0x1c1228,'s':0xf8c8a0,'S':0xd08c6c,'e':0x3a78e8,'E':0x1c1c48,'w':0xff
        'H':0xb8642c,'h':0xf8aa3c,'d':0x703a1c,'R':0xd83a34,'r':0xff7a58,'D':0x8a1c2c,
        'g':0xffd830,'G':0xc09420,'m':0xe0e4f0,'M':0xa0a8c8,'N':0x646c98,'b':0x9a6a40,'B':0x60402c,
        # 발키리(파란 날개 투구/금발)
-       'A':0x3a62c8,'a':0x7ab0ff,'Q':0x1e2c78,'Y':0xf0d070,'y':0xfff2b0,'O':0xb88838,'v':0x14906a}
+       'A':0x3a62c8,'a':0x7ab0ff,'Q':0x1e2c78,'Y':0xf0d070,'y':0xfff2b0,'O':0xb88838,'v':0x14906a,
+       # 마법사(보라 로브/은발/청록 발광 눈)
+       'P':0x7a3ac8,'p':0xb078f0,'U':0x3a1c78,'c':0x60e8ff,'C':0x2090b0}
 REV = {((v >> 16) & 255, (v >> 8) & 255, v & 255): c for c, v in PAL.items()}
 NAMES = ['down0','down1','down2','up0','up1','up2','side0','side1','side2']
 
