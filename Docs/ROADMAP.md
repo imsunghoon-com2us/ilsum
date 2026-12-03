@@ -13,8 +13,7 @@
 - **아직 임시인 것**: 고블린(미러 기반, 비대칭 재작성 필요), 유령/악마/사신(구 16px 2배 확대), 무기(벡터), 이펙트(벡터), HUD(UGUI 기본 스타일, Black Han Sans).
 
 ## ▶ 다음 할 일 (순서대로)
-0. **(진행 중 2026-12-03) 발키리 정면 서기 초안 완료** → `Docs/Art/valkyrie/`(valkyrie_down0_16x24.png, _x16.png, valkyrie_vs_warrior_down0.png). 사용자 승인/손질을 기다리는 단계. 신규 팔레트 키(A a Q Y y O v)는 `Tools/png2ascii.py`에 추가됨 — 적용 시 `ArtHeroes`의 팔레트에도 같은 값을 추가할 것. 승인되면 후면·측면·걷기 프레임(8장)으로 확장.
-   (원래 문구) **시작점**: 이 문서와 `CLAUDE.md`의 "스프라이트 제작 워크플로"를 읽고 **발키리 정면 서기 프레임 초안**부터 만든다 → `Docs/Art/valkyrie/`에 PNG(프레임 원본/16배/시트/걷기 GIF)로 내보내 사용자 손질을 기다린다. 손질본이 `Docs/Art/valkyrie_fix/valkyrie_revised_sprites/`에 들어오면 `Tools/png2ascii.py`로 적용(팔레트에 직업별 색이 필요하면 `png2ascii.py`의 `PAL`과 `ArtHeroes`의 팔레트에 같이 추가).
+0. **(진행 중 2026-12-03) 발키리 9프레임 초안 완료** → `Docs/Art/valkyrie/`(frames/, enlarged/, preview/ 걷기 GIF·전사 비교, valkyrie_sheet_x8.png). 사용자 손질 대기. 손질본이 `Docs/Art/valkyrie_fix/valkyrie_revised_sprites/frames/`에 들어오면 `Tools/png2ascii.py <frames> valkyrie`로 변환해 `ArtHeroes`에 `V_*` 배열+`ValkyriePal`+`hero_v_*` 등록으로 적용(팔레트 신규 키 A a Q Y y O v는 png2ascii.py에 이미 있음). 방패·창은 몸 스프라이트에 넣지 않고 무기처럼 별도 스프라이트(업그레이드 대비). 발키리 초안은 전사 프레임 구조(걷기 포즈)를 파랑 팔레트로 재채색하고 머리만 새로 그렸으므로 하체 모양은 전사와 비슷하다.
 1. **M2b — 발키리**: 전사와 같은 제작법으로 제작. 방법: 사용자 참고 이미지/전사 시트 비율(머리 9 / 몸통 7 / 다리 6, 22행, 눈 1개·코 없음·3/4 포즈, 정면·후면·측면×3프레임)을 따르되 **미러 금지, 프레임별 직접 ASCII**. 디자인: 파란 날개 투구·긴 금발·방패·창. 팔레트 ≤18색, 좌상단 광원, 외곽선 연속. 파일은 `ArtHeroes.cs`에 추가(`hero_v_*`) 또는 `ArtHeroesV.cs` 분리.
 2. **M2b — 마법사**: 큰 뾰족 모자·로브·빛나는 눈·지팡이. 동일 규칙(`hero_m_*`).
 3. **M2b — 적/무기/FX**: 고블린 비대칭 재작성, 유령/악마/사신 손도트(사신 64x64), 무기 3종 손도트 + 16방향 회전 프레임, 화염구/마법탄/보물, 이펙트 도트화.
