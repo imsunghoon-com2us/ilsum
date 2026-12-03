@@ -26,9 +26,23 @@ namespace Ilsum
             { 'b', K.Hex(0x9a6a40) }, { 'B', K.Hex(0x60402c) },                                    // 가죽/신발
         };
 
+        // 발키리: 전사 팔레트에 파란 갑옷 3톤·금발 3톤·청록 눈을 더한다 (Tools/png2ascii.py 의 PAL 과 동일해야 한다)
+        public static readonly Dictionary<char, Color32> ValkyriePal = new Dictionary<char, Color32>
+        {
+            { 'k', K.Hex(0x1c1228) },
+            { 's', K.Hex(0xf8c8a0) }, { 'S', K.Hex(0xd08c6c) },                                    // 피부/그림자
+            { 'v', K.Hex(0x14906a) }, { 'E', K.Hex(0x1c1c48) }, { 'w', K.Hex(0xffffff) },          // 눈(청록)/눈동자/날개 하이라이트
+            { 'Y', K.Hex(0xf0d070) }, { 'y', K.Hex(0xfff2b0) }, { 'O', K.Hex(0xb88838) },          // 금발(기본/밝음/어둠)
+            { 'A', K.Hex(0x3a62c8) }, { 'a', K.Hex(0x7ab0ff) }, { 'Q', K.Hex(0x1e2c78) },          // 파란 갑옷(기본/밝음/어둠)
+            { 'g', K.Hex(0xffd830) }, { 'G', K.Hex(0xc09420) },                                    // 금
+            { 'm', K.Hex(0xe0e4f0) }, { 'M', K.Hex(0xa0a8c8) },                                    // 날개/스타킹/금속
+            { 'b', K.Hex(0x9a6a40) }, { 'B', K.Hex(0x60402c) },                                    // 가죽/신발
+        };
+
         public static void Register()
         {
             RegisterWarrior();
+            RegisterValkyrie();
         }
 
         static void Reg(string baseName, string[] stand, string[] step1, string[] step2, Dictionary<char, Color32> pal)
@@ -291,6 +305,261 @@ namespace Ilsum
             Reg(n + "_down", W_down0, W_down1, W_down2, WarriorPal);
             Reg(n + "_up", W_up0, W_up1, W_up2, WarriorPal);
             Reg(n + "_side", W_side0, W_side1, W_side2, WarriorPal);
+        }
+
+        // ───────── 발키리 (파란 날개 투구, 금발, 파란 갑옷) ─────────
+        // 방패·창은 몸 스프라이트에 넣지 않고 무기처럼 따로 그린다(업그레이드 대비). 구성은 전사와 같다: 머리 9 / 몸통 7 / 다리 6.
+        // 측면은 오른쪽을 본다(왼쪽은 렌더 시 반전). 걷기 포즈는 전사 프레임 구조를 따랐다.
+        static readonly string[] V_down0 =
+        {
+            "................",
+            "................",
+            ".kwk..kkkk..kwk.",
+            "kwwwkkAaAAAkkwwk",
+            "kmwmkAaAAAAAkmwk",
+            ".kMkkAAAAAAAkkMk",
+            "..kkQQQQQQQQkk..",
+            "..kYYsEssEsYYk..",
+            "..kYYsvssvsYYk..",
+            "..kYYssssssYYk..",
+            "..kOYkSSSSkYOk..",
+            ".kYOmkkAAAAkkmOk",
+            ".kmmMkAaAAAkMmmk",
+            ".kQAAkAAgAAkAAk.",
+            ".kssSkAAAAAkssk.",
+            ".kssSkAAAAAkssk.",
+            "..kkkkGggggkkk..",
+            "...kQQAAAAAQQk..",
+            "...kmmAAAAAmmk..",
+            "...kMMQQkQQMMk..",
+            "...kbbbkkbbbbk..",
+            "...kbbBkkBbbBk..",
+            "...kBBBkkBBBBk..",
+            "....kkk..kkkk...",
+        };
+        static readonly string[] V_down1 =
+        {
+            "................",
+            "................",
+            "................",
+            ".kwk..kkkk..kwk.",
+            "kwwwkkAaAAAkkwwk",
+            "kmwmkAaAAAAAkmwk",
+            ".kMkkAAAAAAAkkMk",
+            "..kkQQQQQQQQkk..",
+            "..kYYsEssEsYYk..",
+            "..kYYsvssvsYYk..",
+            "..kYYssssssYYk..",
+            "..kOYkSSSSkYOk..",
+            ".kYOmkkAAAAkkmOk",
+            ".kmmMkAaAAAkMmmk",
+            ".....QkAAAAQAk..",
+            ".kAQQkAAAAAQsk..",
+            ".kAAQkAAAAAgsk..",
+            ".kssSkggggg.....",
+            ".kkkkQQQQQQkk...",
+            "...kmmAAAmmmk...",
+            "...kAQQQQQQBk...",
+            "...kbbbkkMMMk...",
+            "...kbbbk.kkk....",
+            "....kkk.........",
+        };
+        static readonly string[] V_down2 =
+        {
+            "................",
+            "................",
+            "................",
+            ".kwk..kkkk..kwk.",
+            "kwwwkkAaAAAkkwwk",
+            "kmwmkAaAAAAAkmwk",
+            ".kMkkAAAAAAAkkMk",
+            "..kkQQQQQQQQkk..",
+            "..kYYsEssEsYYk..",
+            "..kYYsvssvsYYk..",
+            "..kYYssssssYYk..",
+            "..kOYkSSSSkYOk..",
+            ".kYOmkkAAAAkkmOk",
+            ".kmmMkAaAAAkMmmk",
+            ".kAAQQkAAAA.....",
+            ".kssSkAAAAAAkk..",
+            ".kssSkAAAAAQAk..",
+            ".....kgggggQsk..",
+            "..kkkQQQQQQkkk..",
+            "...kmmAAAmmmk...",
+            "...kBQQQQQQAk...",
+            "...kMMMkkbbbk...",
+            "....kkk.kbbbk...",
+            ".........kkk....",
+        };
+        static readonly string[] V_up0 =
+        {
+            "................",
+            "................",
+            ".kwk..kkkk..kwk.",
+            "kwwwkkAaAAAkkwwk",
+            "kmwmkAaAAAAAkmwk",
+            ".kMkkAAAAAAAkkMk",
+            "..kkQQQQQQQQkk..",
+            "..kYyYYYYYYYYk..",
+            "..kYYYOYYYOYYk..",
+            "..kYYYOYYYOYYk..",
+            "..kOYYOYYYOYOk..",
+            "..kmmmkYYYkMmk..",
+            ".kmMMMkAAAkMMmk.",
+            ".kAAQQkAAAkQAAk.",
+            ".kAQQkAAAAkQQAk.",
+            ".kssSkAAAAQkssk.",
+            "..kkkgGgggGkkk..",
+            "..kkkkQQQQQQkk..",
+            "...kmmAAAAmmk...",
+            "...kAQQQQQQAk...",
+            "...kmmmkkmmmk...",
+            "...kbbbkkbbbk...",
+            "...kbbbkkbbbk...",
+            "....kkk..kkk....",
+        };
+        static readonly string[] V_up1 =
+        {
+            "................",
+            "................",
+            "................",
+            ".kwk..kkkk..kwk.",
+            "kwwwkkAaAAAkkwwk",
+            "kmwmkAaAAAAAkmwk",
+            ".kMkkAAAAAAAkkMk",
+            "..kkQQQQQQQQkk..",
+            "..kYyYYYYYYYYk..",
+            "..kYYYOYYYOYYk..",
+            "..kYYYOYYYOYYk..",
+            "..kOYYOYYYOYOk..",
+            "..kmmmkYYYkMmk..",
+            ".kmMMMkAAAkMMmk.",
+            ".....QkAAAkQQAk.",
+            ".kAAQkAAAAkkssk.",
+            ".kAQQkAAAAQkkk..",
+            ".kssSgGgggG.....",
+            "..kkkkQQQQQQkk..",
+            "...kmmAAAAmmk...",
+            "...kBQQQQQQAk...",
+            "...kMMMkkbbbk...",
+            "....kkk.kbbbk...",
+            ".........kkk....",
+        };
+        static readonly string[] V_up2 =
+        {
+            "................",
+            "................",
+            "................",
+            ".kwk..kkkk..kwk.",
+            "kwwwkkAaAAAkkwwk",
+            "kmwmkAaAAAAAkmwk",
+            ".kMkkAAAAAAAkkMk",
+            "..kkQQQQQQQQkk..",
+            "..kYyYYYYYYYYk..",
+            "..kYYYOYYYOYYk..",
+            "..kYYYOYYYOYYk..",
+            "..kOYYOYYYOYOk..",
+            "..kmmmkYYYkMmk..",
+            ".kmMMMkAAAkMMmk.",
+            ".kAQQQkAAAk.....",
+            ".kssSkAAAAkQAAk.",
+            "..kkkkAAAAQQQAk.",
+            ".....gGgggGkssk.",
+            "..kkkkQQQQQQkk..",
+            "...kmmAAAAmmk...",
+            "...kAQQQQQQBk...",
+            "...kbbbkkMMMk...",
+            "...kbbbk.kkk....",
+            "....kkk.........",
+        };
+        static readonly string[] V_side0 =
+        {
+            "................",
+            "................",
+            ".kwk..kkkk......",
+            "kwwmkkAaAAAk....",
+            "kmwmkAaAAAAAk...",
+            ".kMkAAAAAAAAk...",
+            "..kYQQQQQQQQk...",
+            "..kYYYssssEsk...",
+            "..kYYYssssvsk...",
+            "..kYYYssssssk...",
+            "..kOYYkSSSkk....",
+            "..kYmmmmkAAk....",
+            "..kOmMMmkAAk....",
+            "...kAQQkAAAkk...",
+            "...kssSkAAssk...",
+            "...kssSkAAkssk..",
+            "....kkkgggkssk..",
+            "....kQQQQQkkk...",
+            "...kmAAAAmk.....",
+            "....kQQQQQk.....",
+            ".....kmmmBk.....",
+            ".....kbbbBBk....",
+            ".....kbbbbk.....",
+            "......kkkk......",
+        };
+        static readonly string[] V_side1 =
+        {
+            "................",
+            "................",
+            "................",
+            ".kwk..kkkk......",
+            "kwwmkkAaAAAk....",
+            "kmwmkAaAAAAAk...",
+            ".kMkAAAAAAAAk...",
+            "..kYQQQQQQQQk...",
+            "..kYYYssssEsk...",
+            "..kYYYssssvsk...",
+            "..kYYYssssssk...",
+            "..kOYYkSSSkk....",
+            "..kYmmmmkAAk....",
+            "..kOmMMmkAAk....",
+            "....kAQkAAkk....",
+            ".....kskAssk....",
+            ".....kskAkssk...",
+            "......kggkssk...",
+            "....kQQQQQkkk...",
+            "...kmAAAAmk.....",
+            "...kkQQQQQQk....",
+            "..kbbbmmMBBBk...",
+            "..kbbbbkkBBBBk..",
+            "...kkkk..kkkk...",
+        };
+        static readonly string[] V_side2 =
+        {
+            "................",
+            "................",
+            "................",
+            ".kwk..kkkk......",
+            "kwwmkkAaAAAk....",
+            "kmwmkAaAAAAAk...",
+            ".kMkAAAAAAAAk...",
+            "..kYQQQQQQQQk...",
+            "..kYYYssssEsk...",
+            "..kYYYssssvsk...",
+            "..kYYYssssssk...",
+            "..kOYYkSSSkk....",
+            "..kYmmmmkAAk....",
+            "..kOmMMmkAAk....",
+            "..kAQQ.kAA.Akk..",
+            ".kssS..kAA.ssk..",
+            ".kssS..kAA.kssk.",
+            "..kkk..ggg.kssk.",
+            "....kQQQQQkkk...",
+            "..kkmAAAAmk.....",
+            "....kQQQQQkk....",
+            "....kBBmmbbbk...",
+            "....kBBBBbbbbk..",
+            ".....kkkkkkkk...",
+        };
+
+        static void RegisterValkyrie()
+        {
+            const string n = "hero_v";
+            Reg(n + "_down", V_down0, V_down1, V_down2, ValkyriePal);
+            Reg(n + "_up", V_up0, V_up1, V_up2, ValkyriePal);
+            Reg(n + "_side", V_side0, V_side1, V_side2, ValkyriePal);
         }
     }
 }
